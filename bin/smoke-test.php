@@ -432,6 +432,24 @@ if ( 'extra' === $phase ) {
 			lingocanvas_smoke_check( 'x_d_settings_page_no_php_notice', array() === $errors && ! preg_match( '/<b>(Notice|Warning|Deprecated|Fatal error)<\/b>/', $html ), $errors ? implode( ' | ', array_slice( $errors, 0, 3 ) ) : 'no notices' );
 			lingocanvas_smoke_check( 'x_d_settings_page_no_key_leak', ! str_contains( $html, 'sk-smoke-FAKEKEY' ), '' );
 
+			// "AI translation" page: no PHP notices, Russian text, all provider blocks, no key leak.
+			$errors = array();
+			set_error_handler( // phpcs:ignore
+				static function ( int $no, string $str, string $file, int $line ) use ( &$errors ): bool {
+					$errors[] = $no . ': ' . $str . ' @ ' . basename( $file ) . ':' . $line;
+
+					return true;
+				}
+			);
+			ob_start();
+			Plugin::container()->get( LingoCanvas\Admin\AiSettingsPage::class )->render();
+			$ai_html = (string) ob_get_clean();
+			restore_error_handler();
+
+			lingocanvas_smoke_check( 'x_d_ai_page_ru_text', str_contains( $ai_html, 'Перевод с ИИ' ) && str_contains( $ai_html, 'data-provider-block="openrouter"' ) && str_contains( $ai_html, 'data-provider-block="deepseek"' ), 'bytes=' . strlen( $ai_html ) );
+			lingocanvas_smoke_check( 'x_d_ai_page_no_php_notice', array() === $errors && ! preg_match( '/<b>(Notice|Warning|Deprecated|Fatal error)<\/b>/', $ai_html ), $errors ? implode( ' | ', array_slice( $errors, 0, 3 ) ) : 'no notices' );
+			lingocanvas_smoke_check( 'x_d_ai_page_no_key_leak', ! str_contains( $ai_html, 'sk-smoke-FAKEKEY' ), '' );
+
 			remove_filter( 'locale', $force );
 			remove_filter( 'plugin_locale', $force );
 			unload_textdomain( 'lingocanvas' );
@@ -508,8 +526,8 @@ if ( 'extra' === $phase ) {
 				$identity( 'toggle_unchecked', LingoCanvas\Admin\VisibilityAssets::toggleHtml( 7, 'en', false, 'on site' ), $ctx::visibilityToggle() );
 				$identity( 'toggle_checked', LingoCanvas\Admin\VisibilityAssets::toggleHtml( 7, 'en', true, 'on site' ), $ctx::visibilityToggle() );
 
-				// SettingsPage::keyStatusHtml (source in smoke: constant from the mu-plugin).
-				$settings_page = $c->get( SettingsPage::class );
+				// AiSettingsPage::keyStatusHtml (source in smoke: constant from the mu-plugin).
+				$settings_page = $c->get( LingoCanvas\Admin\AiSettingsPage::class );
 				$identity( 'key_status', $settings_page->keyStatusHtml(), $ctx::keyStatus() );
 
 				// LingoCanvas Cloud section (not connected: sign-up state) through real wp_kses.
@@ -521,10 +539,10 @@ if ( 'extra' === $phase ) {
 				// StringTranslationPage::scopeControlHtml.
 				$obj = LingoCanvas\Admin\StringTranslationPage::scopeControlHtml( 'object', $post_id, 'Smoke "post" <i>' );
 				$identity( 'scope_object', $obj, $ctx::scopeControl() );
-				lingocanvas_smoke_check( 'x_kses_scope_object_ul_hidden_picker_visible', 1 === preg_match( '/<ul [^>]*\bhidden\b/', wp_kses( $obj, $ctx::scopeControl() ) ) && 1 !== preg_match( '/<span [^>]*id="mlp-scope-picker"[^>]*\bhidden\b/', wp_kses( $obj, $ctx::scopeControl() ) ), '' );
+				lingocanvas_smoke_check( 'x_kses_scope_object_ul_hidden_picker_visible', 1 === preg_match( '/<ul [^>]*\bhidden\b/', wp_kses( $obj, $ctx::scopeControl() ) ) && 1 !== preg_match( '/<span\b(?=[^>]*\bid="mlp-scope-picker")(?=[^>]*\bhidden\b)/', wp_kses( $obj, $ctx::scopeControl() ) ), '' );
 				$glob = LingoCanvas\Admin\StringTranslationPage::scopeControlHtml( 'global', 0, '' );
 				$identity( 'scope_global', $glob, $ctx::scopeControl() );
-				lingocanvas_smoke_check( 'x_kses_scope_global_picker_hidden', 1 === preg_match( '/<span [^>]*id="mlp-scope-picker"[^>]*\bhidden\b/', wp_kses( $glob, $ctx::scopeControl() ) ), '' );
+				lingocanvas_smoke_check( 'x_kses_scope_global_picker_hidden', 1 === preg_match( '/<span\b(?=[^>]*\bid="mlp-scope-picker")(?=[^>]*\bhidden\b)/', wp_kses( $glob, $ctx::scopeControl() ) ), '' );
 
 				// PostListLanguages::cellHtml (private -> Reflection) for the smoke post and an attachment-like draft.
 				$list = $c->get( LingoCanvas\Admin\PostListLanguages::class );

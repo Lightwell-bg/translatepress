@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace LingoCanvas\Admin;
 
 use LingoCanvas\Frontend\Flags;
-use LingoCanvas\Rest\OpenAiModelsController;
 use LingoCanvas\Frontend\Sitemap;
 use LingoCanvas\I18n\LanguagePacks;
 use LingoCanvas\Settings\Language;
@@ -20,10 +19,8 @@ use LingoCanvas\Rest\PostVisibilityController;
 use LingoCanvas\Storage\PostLanguageVisibility;
 use LingoCanvas\Storage\TranslationCache;
 use LingoCanvas\Support\Assets;
-use LingoCanvas\Support\Env;
 use LingoCanvas\Support\Hookable;
 use LingoCanvas\Support\Locale;
-use LingoCanvas\Translation\ProviderFactory;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,15 +47,12 @@ final class SettingsPage implements Hookable {
 	/**
 	 * @param Settings      $settings Настройки плагина.
 	 * @param LanguagePacks $packs    Языковые пакеты WordPress.
-	 * @param ProviderFactory $providers Откуда берутся доступы к OpenAI.
 	 * @param PostLanguageVisibility|null $visibility Счётчики и массовое включение записей на языке.
 	 */
 	public function __construct(
 		private readonly Settings $settings,
 		private readonly LanguagePacks $packs,
-		private readonly ProviderFactory $providers,
-		private readonly ?PostLanguageVisibility $visibility = null,
-		private readonly ?CloudSection $cloud = null
+		private readonly ?PostLanguageVisibility $visibility = null
 	) {
 	}
 
@@ -190,15 +184,9 @@ final class SettingsPage implements Hookable {
 			'lingocanvas-settings',
 			'lingocanvasSettings',
 			array(
-				'modelsUrl' => esc_url_raw( rest_url( OpenAiModelsController::NAMESPACE . '/openai/models' ) ),
 				'enableUrl' => esc_url_raw( rest_url( PostVisibilityController::NAMESPACE . '/posts/visibility/enable-translated' ) ),
 				'nonce'     => wp_create_nonce( 'wp_rest' ),
 				'i18n'      => array(
-					'saved'         => __( '(saved)', 'lingocanvas' ),
-					'custom'        => __( 'Other model…', 'lingocanvas' ),
-					'refresh'       => __( 'Refresh list', 'lingocanvas' ),
-					'loading'       => __( 'Loading list…', 'lingocanvas' ),
-					'error'         => __( 'Could not load the model list', 'lingocanvas' ),
 					'enabling'      => __( 'Enabling…', 'lingocanvas' ),
 					'enableFailed'  => __( 'Could not enable posts', 'lingocanvas' ),
 					'enabledResult' => /* translators: %d: number of posts enabled by the click. */ __( 'Posts enabled: %d', 'lingocanvas' ),
@@ -262,12 +250,6 @@ final class SettingsPage implements Hookable {
 		'discover_strings',
 		'discover_from_visitors',
 		'delete_data_on_uninstall',
-		'openai_daily_char_limit',
-		'openai_api_key',
-		'openai_api_key_clear',
-		'openai_model',
-		'provider',
-		'cloud_consent',
 		self::FIELD_DOWNLOAD_PACK,
 	);
 
@@ -297,10 +279,6 @@ final class SettingsPage implements Hookable {
 
 		if ( isset( $_POST['untranslated_posts_mode'] ) && is_scalar( $_POST['untranslated_posts_mode'] ) ) {
 			$input['untranslated_posts_mode'] = sanitize_key( wp_unslash( (string) $_POST['untranslated_posts_mode'] ) );
-		}
-
-		if ( isset( $_POST['openai_base_url'] ) && is_scalar( $_POST['openai_base_url'] ) ) {
-			$input['openai_base_url'] = esc_url_raw( trim( wp_unslash( (string) $_POST['openai_base_url'] ) ) );
 		}
 
 		/*
@@ -665,192 +643,12 @@ final class SettingsPage implements Hookable {
 							<p class="description"><?php esc_html_e( 'Off by default: after the plugin is uninstalled, translations stay in the database and are restored if you reinstall it.', 'lingocanvas' ); ?></p>
 						</td>
 					</tr>
-					<?php if ( null !== $this->cloud ) : ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'AI translation provider', 'lingocanvas' ); ?></th>
-						<td><?php echo wp_kses( $this->cloud->providerHtml(), AllowedHtml::cloudSection() ); ?></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'LingoCanvas Cloud', 'lingocanvas' ); ?></th>
-						<td><?php echo wp_kses( $this->cloud->cloudHtml(), AllowedHtml::cloudSection() ); ?></td>
-					</tr>
-					<?php endif; ?>
-					<tr>
-						<th scope="row"><label for="mlp-openai-key"><?php esc_html_e( 'OpenAI key', 'lingocanvas' ); ?></label></th>
-						<td>
-							<?php $this->renderOpenAiKeyStatus(); ?>
-							<input type="password" name="openai_api_key" id="mlp-openai-key"
-								class="regular-text" autocomplete="off"
-								<?php wp_readonly( $this->providers->isOverriddenByConstant( ProviderFactory::CONST_API_KEY ) ); ?>
-								placeholder="<?php echo esc_attr( $this->settings->openAiApiKey() !== '' ? __( '••••••••  (leave empty to keep unchanged)', 'lingocanvas' ) : 'sk-...' ); ?>">
-							<?php if ( $this->settings->openAiApiKey() !== '' ) : ?>
-								<label>
-									<input type="checkbox" name="openai_api_key_clear" value="1">
-									<?php esc_html_e( 'Delete the saved key', 'lingocanvas' ); ?>
-								</label>
-							<?php endif; ?>
-							<p class="description">
-								<?php
-								echo wp_kses(
-									sprintf(
-										/* translators: %s: link to OpenAI API keys page */
-										__( 'Stored in the site database, not in files. Get a key: %s.', 'lingocanvas' ),
-										'<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a>'
-									),
-									array(
-										'a' => array(
-											'href'   => array(),
-											'target' => array(),
-											'rel'    => array(),
-										),
-									)
-								);
-								?>
-							</p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="mlp-openai-model"><?php esc_html_e( 'OpenAI model', 'lingocanvas' ); ?></label></th>
-						<td>
-							<?php
-							$modelLocked = $this->providers->isOverriddenByConstant( ProviderFactory::CONST_MODEL );
-							$hasKey      = '' !== trim( $this->providers->apiKey() );
-							?>
-							<div class="mlp-model-field" data-enhance="<?php echo esc_attr( ( $hasKey && ! $modelLocked ) ? '1' : '0' ); ?>">
-								<input type="text" name="openai_model" id="mlp-openai-model" class="regular-text"
-									<?php wp_readonly( $modelLocked ); ?>
-									value="<?php echo esc_attr( $this->settings->openAiModel() ); ?>" placeholder="gpt-4o-mini">
-							</div>
-							<?php if ( ! $hasKey && ! $modelLocked ) : ?>
-								<p class="description"><?php esc_html_e( 'Save the OpenAI key first — then a list of models will appear here.', 'lingocanvas' ); ?></p>
-							<?php endif; ?>
-							<?php if ( $modelLocked ) : ?>
-								<p class="description"><?php echo esc_html( $this->overriddenNote( ProviderFactory::CONST_MODEL ) ); ?></p>
-							<?php elseif ( '' === trim( $this->providers->model() ) ) : ?>
-								<p class="description" style="color:#b32d2e;">
-									<?php esc_html_e( 'The field is empty — without it the "Translate with AI" button will not appear, even if a key is saved.', 'lingocanvas' ); ?>
-								</p>
-							<?php endif; ?>
-							<p class="description"><?php esc_html_e( 'Choose a model from the list returned by the API, or enter the identifier manually ("Other model…").', 'lingocanvas' ); ?></p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="mlp-openai-base"><?php esc_html_e( 'API address', 'lingocanvas' ); ?></label></th>
-						<td>
-							<input type="text" name="openai_base_url" id="mlp-openai-base" class="regular-text"
-								<?php wp_readonly( $this->providers->isOverriddenByConstant( ProviderFactory::CONST_BASE_URL ) ); ?>
-								value="<?php echo esc_attr( $this->settings->openAiBaseUrlExplicit() ); ?>"
-								placeholder="<?php echo esc_attr( Settings::DEFAULT_OPENAI_BASE_URL ); ?>">
-							<?php if ( $this->providers->isOverriddenByConstant( ProviderFactory::CONST_BASE_URL ) ) : ?>
-								<p class="description"><?php echo esc_html( $this->overriddenNote( ProviderFactory::CONST_BASE_URL ) ); ?></p>
-							<?php endif; ?>
-							<p class="description"><?php esc_html_e( 'Change only for your own proxy or a compatible gateway instead of api.openai.com.', 'lingocanvas' ); ?></p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="mlp-openai-limit"><?php esc_html_e( 'Daily character limit', 'lingocanvas' ); ?></label></th>
-						<td>
-							<input type="number" name="openai_daily_char_limit" id="mlp-openai-limit"
-								min="0" max="10000000" step="1000"
-								value="<?php echo esc_attr( (string) $this->settings->openAiDailyCharLimit() ); ?>">
-							<p class="description"><?php esc_html_e( 'How many characters in total can be sent to OpenAI per day by clicking "Translate with AI". A safeguard against accidental spending, not automation — the plugin never translates anything on its own.', 'lingocanvas' ); ?></p>
-						</td>
-					</tr>
 				</table>
 
 				<?php submit_button( __( 'Save', 'lingocanvas' ) ); ?>
 			</form>
-			<?php
-			if ( null !== $this->cloud ) {
-				echo wp_kses( $this->cloud->formsHtml(), AllowedHtml::cloudSection() );
-			}
-			?>
 		</div>
 		<?php
-	}
-
-	/**
-	 * Текст «поле перекрыто константой» для модели и адреса API.
-	 *
-	 * @param string $constName Одна из ProviderFactory::CONST_*.
-	 */
-	private function overriddenNote( string $constName ): string {
-		return sprintf(
-			/* translators: %s: constant name */
-			__( 'The value is set in wp-config.php (%s); the field above is not used.', 'lingocanvas' ),
-			$constName
-		);
-	}
-
-	/**
-	 * Показывает, откуда взят ключ, — без самого ключа.
-	 */
-	private function renderOpenAiKeyStatus(): void {
-		echo wp_kses( $this->keyStatusHtml(), AllowedHtml::keyStatus() );
-	}
-
-	/**
-	 * HTML строки статуса ключа OpenAI. Весь вывод экранирован.
-	 *
-	 * В HTML попадают только последние 4 символа сохранённого в БД ключа для
-	 * подтверждения «это тот ключ, что я вводил» — этого недостаточно, чтобы
-	 * восстановить ключ целиком, но достаточно, чтобы отличить его от чужого
-	 * (ТЗ 13). Для остальных источников ключ не показывается вовсе.
-	 */
-	public function keyStatusHtml(): string {
-		$plain = static fn( string $text ): string => sprintf( '<p class="description">%s</p>', esc_html( $text ) );
-
-		switch ( $this->providers->apiKeySource() ) {
-			case ProviderFactory::SOURCE_CONSTANT:
-				return $plain(
-					sprintf(
-						/* translators: %s: constant name */
-						__( 'The key is set in wp-config.php (%s); the field below is not used.', 'lingocanvas' ),
-						ProviderFactory::CONST_API_KEY
-					)
-				);
-
-			case ProviderFactory::SOURCE_DATABASE:
-				return $plain(
-					sprintf(
-						/* translators: %s: last 4 characters of the saved key */
-						__( 'The key is stored in the database and survives plugin updates. Ends with "%s".', 'lingocanvas' ),
-						substr( $this->settings->openAiApiKey(), -4 )
-					)
-				);
-
-			case ProviderFactory::SOURCE_CONTENT_ENV:
-				$html = $plain( __( 'The key is read from wp-content/lingocanvas.env.php and survives plugin updates.', 'lingocanvas' ) );
-				break;
-
-			case ProviderFactory::SOURCE_PARENT_ENV:
-				$html = $plain( __( 'The key is read from a lingocanvas.env file above the WordPress root and survives plugin updates.', 'lingocanvas' ) );
-				break;
-
-			case ProviderFactory::SOURCE_PLUGIN_ENV:
-				$html = sprintf(
-					'<div class="notice notice-warning inline"><p>%s</p></div>',
-					esc_html__( 'The key is read from .env in the plugin folder; it will be deleted when the plugin is replaced via ZIP. Paste the key into the field below or move it to wp-content/lingocanvas.env.php.', 'lingocanvas' )
-				);
-				break;
-
-			case ProviderFactory::SOURCE_PROCESS_ENV:
-				$html = $plain( __( 'The key is set by a server environment variable.', 'lingocanvas' ) );
-				break;
-
-			default:
-				$html = $plain( __( 'No key saved.', 'lingocanvas' ) );
-		}
-
-		// Файл в wp-content без защитной строки читался бы по прямой ссылке — не используем.
-		if ( array() !== Env::unguardedFiles() ) {
-			$html .= sprintf(
-				'<div class="notice notice-error inline"><p>%s</p></div>',
-				esc_html__( 'The lingocanvas.env.php file has no protective first line and is not used. The first line must be: <?php exit; ?>', 'lingocanvas' )
-			);
-		}
-
-		return $html;
 	}
 
 	/**
@@ -1096,8 +894,6 @@ final class SettingsPage implements Hookable {
 	 * Сообщения после сохранения.
 	 */
 	private function renderNotices(): void {
-		$this->cloud?->renderNotice();
-
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- только чтение флагов из URL.
 		if ( isset( $_GET['lingocanvas-updated'] ) ) {
 			printf(

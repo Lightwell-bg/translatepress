@@ -2,9 +2,9 @@
 Contributors: centeraieu
 Tags: multilingual, translation, translate, language switcher, hreflang
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.5.5
+Stable tag: 0.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,7 +70,7 @@ What it is used for: producing machine-translation suggestions and listing the m
 When data is sent:
 
 * When an administrator clicks "Translate with AI" next to a translation field, or "Translate the whole content with AI" for a post or page, in the plugin's admin screens. For a bulk translation the request is repeated for each chunk of text. A failed request is retried once.
-* When an administrator opens the plugin's "Languages" settings page and a key is already saved, or clicks "Refresh list", the plugin asks the service for its list of models (a GET request to the /models endpoint of the configured API address). The result is cached for 12 hours.
+* When an administrator opens the plugin's "AI translation" settings page, or clicks "Refresh list", the plugin asks the service for its list of models (a GET request to the /models endpoint of the configured API address). The result is cached for 12 hours.
 
 No request is made without an API key and an action by a logged-in administrator. Visitors and search engine crawlers cannot trigger requests. The plugin does not translate anything in the background.
 
@@ -88,9 +88,27 @@ Service links (OpenAI):
 
 If the administrator sets a custom API address (a proxy, OpenRouter or a self-hosted gateway), the data is sent to that service instead of OpenAI, and the terms and privacy policy of that service apply.
 
+**DeepSeek API (api.deepseek.com, with the administrator's own key)**
+
+What it is used for: the same as for OpenAI, for sites in countries where OpenAI is not available. The administrator selects "DeepSeek" in "Multilingual > AI translation" and enters their own key. Data is sent only when an administrator clicks an AI translation button or opens that page / clicks "Refresh list" (a GET request to https://api.deepseek.com/models, cached for 12 hours; without a saved key the plugin shows a built-in list and sends nothing). The data is the same as for OpenAI: the text segments being translated, the languages, the model id and the API key as a Bearer token; no visitor data. DeepSeek's servers are in China.
+
+Service links (DeepSeek):
+
+* Terms of use: https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html
+* Privacy policy: https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
+
+**OpenRouter API (openrouter.ai, with the administrator's own key)**
+
+What it is used for: the same as for OpenAI, through the OpenRouter gateway that routes the request to the chosen model's vendor. The administrator selects "OpenRouter" in "Multilingual > AI translation" and enters their own key. Data is sent only when an administrator clicks an AI translation button, or opens that page / clicks "Refresh list" (a GET request to https://openrouter.ai/api/v1/models that returns the public list of models with prices; the key is sent as a Bearer token when saved; cached for 12 hours). For translation the plugin sends the text segments being translated, the languages, the model id, the key as a Bearer token, and the site address (HTTP-Referer) and the name "LingoCanvas" (X-Title) as attribution headers. No visitor data is sent.
+
+Service links (OpenRouter):
+
+* Terms of service: https://openrouter.ai/terms
+* Privacy policy: https://openrouter.ai/privacy
+
 **LingoCanvas Cloud (cloud.centerai.eu, operated by CenterAI)**
 
-What it is used for: an optional paid AI translation service. The administrator can choose it instead of their own OpenAI key in "Multilingual → Languages → AI translation provider". The translation itself is performed by DeepSeek (its servers are in China) through the LingoCanvas Cloud service. Payments are handled by Stripe.
+What it is used for: an optional paid AI translation service. The administrator can choose it instead of their own API key in "Multilingual → AI translation → AI translation provider". The translation itself is performed by DeepSeek (its servers are in China) through the LingoCanvas Cloud service. Payments are handled by Stripe.
 
 When data is sent (only after the administrator ticks the consent box "I agree to send texts for translation to LingoCanvas Cloud", subscribes or connects the site, and selects LingoCanvas Cloud as the provider):
 
@@ -191,6 +209,13 @@ PHP 8.1 or newer. On PHP 8.4+ the built-in HTML5 parser is used; on 8.1 to 8.3 t
 LingoCanvas translates every page that WordPress renders through a theme template: content, menus, widgets, header, footer and SEO tags (title, meta description, canonical, hreflang). Output that another plugin or theme prints and ends itself before WordPress loads the template (for example a custom page printed on `template_redirect` followed by `exit`) bypasses the template and is not translated.
 
 == Changelog ==
+
+= 0.6.0 =
+* New separate settings screen "Multilingual > AI translation" with the provider choice, keys, models and the daily limit (they moved out of "Languages").
+* New AI provider with your own key: DeepSeek, which works from countries where OpenAI is not available (for example Russia). Constants LINGOCANVAS_DEEPSEEK_API_KEY and LINGOCANVAS_DEEPSEEK_MODEL, or DEEPSEEK_API_KEY and DEEPSEEK_MODEL in the environment.
+* New AI provider with your own key: OpenRouter (one key, models of many vendors) with real prices per 1M tokens in the model list and a filter field. Constants LINGOCANVAS_OPENROUTER_API_KEY and LINGOCANVAS_OPENROUTER_MODEL, or OPENROUTER_API_KEY and OPENROUTER_MODEL in the environment.
+* The model list is always current: a drop-down loaded from the provider (with a built-in list when the provider cannot be reached) that shows a relative price ($, $$, $$$) and a quality note for every model, marks recommended ones and links to the provider's price page.
+* Errors (key rejected, no balance, blocked country, no network) are shown as red notices with an explanation of what to do; the built-in list fallback is a yellow notice.
 
 = 0.5.5 =
 * Fixed: theme strings that contain HTML entities (for example "&rarr;" or "&hellip;") printed on a translated page were saved as source strings; they are now recognized as already translated interface text.

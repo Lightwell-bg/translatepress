@@ -97,7 +97,7 @@ final class AllowedHtml {
 	}
 
 	/**
-	 * Статус ключа API на странице настроек (SettingsPage::keyStatusHtml).
+	 * Статус ключа API на странице настроек (AiSettingsPage::keyStatusHtml).
 	 *
 	 * @return array<string, array<string, bool>>
 	 */
@@ -105,6 +105,33 @@ final class AllowedHtml {
 		return array(
 			'p'   => array( 'class' => true ),
 			'div' => array( 'class' => true ),
+		);
+	}
+
+	/**
+	 * Sentence with an external link (AiSettingsPage key hints).
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function externalLink(): array {
+		return array(
+			'a' => array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+		);
+	}
+
+	/**
+	 * Legend under the model field (AiSettingsPage::modelLegendHtml).
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function modelLegend(): array {
+		return array_merge(
+			self::externalLink(),
+			array( 'p' => array( 'class' => true ) )
 		);
 	}
 

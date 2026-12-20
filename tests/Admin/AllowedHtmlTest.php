@@ -13,14 +13,13 @@ namespace LingoCanvas\Tests\Admin;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use LingoCanvas\Admin\AiSettingsPage;
 use LingoCanvas\Admin\AllowedHtml;
 use LingoCanvas\Admin\EditorLink;
 use LingoCanvas\Admin\EditorPage;
 use LingoCanvas\Admin\PostListLanguages;
-use LingoCanvas\Admin\SettingsPage;
 use LingoCanvas\Admin\StringTranslationPage;
 use LingoCanvas\Admin\VisibilityAssets;
-use LingoCanvas\I18n\LanguagePacks;
 use LingoCanvas\Routing\LanguageResolver;
 use LingoCanvas\Routing\UrlConverter;
 use LingoCanvas\Settings\Settings;
@@ -258,17 +257,40 @@ final class AllowedHtmlTest extends TestCase {
 	 * @param array<string, mixed>  $overrides Настройки поверх значений по умолчанию.
 	 * @param array{content?: ?string, parent?: ?string}|null $envPaths Пути env-файлов.
 	 */
-	private function keyStatus( array $constants = array(), array $overrides = array(), ?array $envPaths = null ): string {
+	private function keyStatus( array $constants = array(), array $overrides = array(), ?array $envPaths = null, string $provider = Settings::PROVIDER_OPENAI ): string {
 		$this->configure( Settings::POSTS_MANUAL, $overrides );
 
 		$settings = new Settings();
-		$page     = new SettingsPage(
+		$page     = new AiSettingsPage(
 			$settings,
-			new LanguagePacks(),
 			new ProviderFactory( $settings, static fn( string $name ): ?string => $constants[ $name ] ?? null, $envPaths )
 		);
 
-		return $page->keyStatusHtml();
+		return $page->keyStatusHtml( $provider );
+	}
+
+	public function testKeyStatusCoversDeepSeekSources(): void {
+		$allowed = AllowedHtml::keyStatus();
+
+		$this->assertCovered( $this->keyStatus( array( ProviderFactory::CONST_DEEPSEEK_API_KEY => 'sk-ds-secret' ), array(), null, Settings::PROVIDER_DEEPSEEK ), $allowed );
+		$this->assertCovered( $this->keyStatus( array(), array( 'deepseek_api_key' => 'sk-ds-abcd' ), null, Settings::PROVIDER_DEEPSEEK ), $allowed );
+		$this->assertCovered( $this->keyStatus( array(), array(), null, Settings::PROVIDER_DEEPSEEK ), $allowed );
+	}
+
+	public function testModelLegendAndExternalLinkAreCovered(): void {
+		$this->configure( Settings::POSTS_MANUAL );
+
+		$settings = new Settings();
+		$page     = new AiSettingsPage( $settings, new ProviderFactory( $settings ) );
+
+		foreach ( array( Settings::PROVIDER_OPENAI, Settings::PROVIDER_DEEPSEEK, Settings::PROVIDER_OPENROUTER ) as $provider ) {
+			$this->assertCovered( $page->modelLegendHtml( $provider ), AllowedHtml::modelLegend() );
+		}
+
+		$this->assertCovered(
+			'<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">platform.deepseek.com/api_keys</a>',
+			AllowedHtml::externalLink()
+		);
 	}
 
 	public function testKeyStatusCoversAllSources(): void {
@@ -308,5 +330,17 @@ final class AllowedHtmlTest extends TestCase {
 		$this->assertCovered( StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_ALL, 0, '' ), $allowed );
 		$this->assertCovered( StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_GLOBAL, 0, '' ), $allowed );
 		$this->assertCovered( StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_OBJECT, 42, 'Про "нас" <b>' ), $allowed );
+	}
+
+	public function testScopeControlKeepsTheHiddenAttributeOfPickerAndList(): void {
+		$allowed = AllowedHtml::scopeControl();
+
+		$this->assertArrayHasKey( 'hidden', $allowed['span'] );
+		$this->assertArrayHasKey( 'hidden', $allowed['ul'] );
+
+		// Real wp_kses moves valueless attributes before valued ones, so the smoke test must not depend on the order.
+		$html = StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_GLOBAL, 0, '' );
+
+		$this->assertSame( 1, preg_match( '/<span\b(?=[^>]*\bid="mlp-scope-picker")(?=[^>]*\bhidden\b)/', $html ) );
 	}
 }

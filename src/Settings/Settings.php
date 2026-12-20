@@ -49,6 +49,36 @@ final class Settings {
 	public const PROVIDER_OPENAI = 'openai';
 
 	/**
+	 * Translation provider: DeepSeek (OpenAI-compatible API with an own key).
+	 */
+	public const PROVIDER_DEEPSEEK = 'deepseek';
+
+	/**
+	 * Default DeepSeek API address.
+	 */
+	public const DEFAULT_DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
+
+	/**
+	 * Default DeepSeek model.
+	 */
+	public const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
+
+	/**
+	 * Translation provider: OpenRouter (OpenAI-compatible gateway with an own key).
+	 */
+	public const PROVIDER_OPENROUTER = 'openrouter';
+
+	/**
+	 * Default OpenRouter API address.
+	 */
+	public const DEFAULT_OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
+	/**
+	 * Default OpenRouter model.
+	 */
+	public const DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-chat';
+
+	/**
 	 * Провайдер перевода: LingoCanvas Cloud (CenterAI Cloud).
 	 */
 	public const PROVIDER_CLOUD = 'cloud';
@@ -118,6 +148,10 @@ final class Settings {
 			'openai_base_url_explicit' => false,
 			'sitemap_excluded_slugs'   => array(),
 			'provider'                 => self::PROVIDER_OPENAI,
+			'deepseek_api_key'         => '',
+			'deepseek_model'           => '',
+			'openrouter_api_key'       => '',
+			'openrouter_model'         => '',
 			'cloud_token'              => '',
 			'cloud_api_url'            => self::DEFAULT_CLOUD_API_URL,
 			'cloud_consent_at'         => 0,
@@ -440,7 +474,35 @@ final class Settings {
 	}
 
 	/**
-	 * Выбранный провайдер перевода: `openai` (по умолчанию) или `cloud`.
+	 * DeepSeek API key stored in the plugin settings (secret, never output).
+	 */
+	public function deepSeekApiKey(): string {
+		return (string) ( $this->raw()['deepseek_api_key'] ?? '' );
+	}
+
+	/**
+	 * DeepSeek model identifier stored in the plugin settings.
+	 */
+	public function deepSeekModel(): string {
+		return (string) ( $this->raw()['deepseek_model'] ?? '' );
+	}
+
+	/**
+	 * OpenRouter API key stored in the plugin settings (secret, never output).
+	 */
+	public function openRouterApiKey(): string {
+		return (string) ( $this->raw()['openrouter_api_key'] ?? '' );
+	}
+
+	/**
+	 * OpenRouter model identifier stored in the plugin settings.
+	 */
+	public function openRouterModel(): string {
+		return (string) ( $this->raw()['openrouter_model'] ?? '' );
+	}
+
+	/**
+	 * Выбранный провайдер перевода: `openai` (по умолчанию), `deepseek`, `openrouter` или `cloud`.
 	 */
 	public function provider(): string {
 		return self::sanitizeProvider( (string) ( $this->raw()['provider'] ?? '' ), self::PROVIDER_OPENAI );
@@ -455,7 +517,7 @@ final class Settings {
 	public static function sanitizeProvider( string $value, string $fallback ): string {
 		$value = strtolower( trim( $value ) );
 
-		return in_array( $value, array( self::PROVIDER_OPENAI, self::PROVIDER_CLOUD ), true ) ? $value : $fallback;
+		return in_array( $value, array( self::PROVIDER_OPENAI, self::PROVIDER_DEEPSEEK, self::PROVIDER_OPENROUTER, self::PROVIDER_CLOUD ), true ) ? $value : $fallback;
 	}
 
 	/**
@@ -655,32 +717,77 @@ final class Settings {
 		// Язык по умолчанию нельзя оставить черновиком: он отдаётся без префикса.
 		$languages[ $defaultLocale ]['status'] = Language::STATUS_PUBLISHED;
 
-		$dailyLimit = isset( $input['openai_daily_char_limit'] ) ? (int) $input['openai_daily_char_limit'] : $this->openAiDailyCharLimit();
-		$baseUrl    = $this->sanitizeBaseUrl( $input );
-
 		return array(
-			'settings' => array(
-				'default_locale'           => $defaultLocale,
-				'languages'                => $languages,
-				'switcher_display'         => SwitcherDisplay::sanitize( (string) ( $input['switcher_display'] ?? '' ) ),
-				'discover_strings'         => ! empty( $input['discover_strings'] ),
-				'discover_from_visitors'   => ! empty( $input['discover_from_visitors'] ),
-				'delete_data_on_uninstall' => ! empty( $input['delete_data_on_uninstall'] ),
-				// Нет в форме (старая форма с галочкой) — режим не меняется.
-				'untranslated_posts_mode'  => self::sanitizePostsMode( (string) ( $input['untranslated_posts_mode'] ?? '' ), $this->untranslatedPostsMode() ),
-				'openai_daily_char_limit'  => max( 0, min( 10000000, $dailyLimit ) ),
-				'openai_api_key'           => $this->sanitizeApiKey( $input ),
-				'openai_model'             => sanitize_text_field( (string) ( $input['openai_model'] ?? $this->openAiModel() ) ),
-				'openai_base_url'          => $baseUrl,
-				// Непустое значение из формы — явный выбор владельца, он бьёт окружение.
-				'openai_base_url_explicit' => '' !== $baseUrl,
-				'sitemap_excluded_slugs'   => $this->sanitizeSitemapExcludedSlugs( $input ),
-				'provider'                 => self::sanitizeProvider( (string) ( $input['provider'] ?? '' ), $this->provider() ),
-				'cloud_token'              => $this->sanitizeCloudToken( $input ),
-				'cloud_api_url'            => $this->sanitizeCloudApiUrlInput( $input ),
-				'cloud_consent_at'         => $this->sanitizeCloudConsent( $input ),
+			'settings' => array_merge(
+				array(
+					'default_locale'           => $defaultLocale,
+					'languages'                => $languages,
+					'switcher_display'         => SwitcherDisplay::sanitize( (string) ( $input['switcher_display'] ?? '' ) ),
+					'discover_strings'         => ! empty( $input['discover_strings'] ),
+					'discover_from_visitors'   => ! empty( $input['discover_from_visitors'] ),
+					'delete_data_on_uninstall' => ! empty( $input['delete_data_on_uninstall'] ),
+					// Нет в форме (старая форма с галочкой) — режим не меняется.
+					'untranslated_posts_mode'  => self::sanitizePostsMode( (string) ( $input['untranslated_posts_mode'] ?? '' ), $this->untranslatedPostsMode() ),
+					'sitemap_excluded_slugs'   => $this->sanitizeSitemapExcludedSlugs( $input ),
+					'cloud_token'              => $this->sanitizeCloudToken( $input ),
+					'cloud_api_url'            => $this->sanitizeCloudApiUrlInput( $input ),
+				),
+				// AI fields absent from the input are carried over unchanged.
+				$this->sanitizeAiFields( $input )
 			),
 			'errors'   => $errors,
+		);
+	}
+
+	/**
+	 * Sanitizes only the AI-related fields of the settings form.
+	 *
+	 * Everything else (languages, checkboxes, sitemap slugs) is taken from the
+	 * stored settings untouched.
+	 *
+	 * @param array<string, mixed> $input Raw data from $_POST.
+	 * @return array{settings: array<string, mixed>, errors: list<string>}
+	 */
+	public function sanitizeAi( array $input ): array {
+		return array(
+			'settings' => array_merge( $this->raw(), $this->sanitizeAiFields( $input ) ),
+			'errors'   => array(),
+		);
+	}
+
+	/**
+	 * AI fields: provider, OpenAI and DeepSeek credentials, daily limit, Cloud consent.
+	 *
+	 * A field missing from the input keeps its stored value.
+	 *
+	 * @param array<string, mixed> $input Raw data from $_POST.
+	 * @return array<string, mixed>
+	 */
+	private function sanitizeAiFields( array $input ): array {
+		$raw        = $this->raw();
+		$dailyLimit = isset( $input['openai_daily_char_limit'] ) ? (int) $input['openai_daily_char_limit'] : $this->openAiDailyCharLimit();
+
+		if ( array_key_exists( 'openai_base_url', $input ) ) {
+			$baseUrl  = $this->sanitizeBaseUrl( $input );
+			// Непустое значение из формы — явный выбор владельца, он бьёт окружение.
+			$explicit = '' !== $baseUrl;
+		} else {
+			$baseUrl  = (string) ( $raw['openai_base_url'] ?? '' );
+			$explicit = true === ( $raw['openai_base_url_explicit'] ?? false );
+		}
+
+		return array(
+			'openai_daily_char_limit'  => max( 0, min( 10000000, $dailyLimit ) ),
+			'openai_api_key'           => $this->sanitizeApiKey( $input, 'openai_api_key', $this->openAiApiKey() ),
+			'openai_model'             => sanitize_text_field( (string) ( $input['openai_model'] ?? $this->openAiModel() ) ),
+			'openai_base_url'          => $baseUrl,
+			'openai_base_url_explicit' => $explicit,
+			'provider'                 => self::sanitizeProvider( (string) ( $input['provider'] ?? '' ), $this->provider() ),
+			'deepseek_api_key'         => $this->sanitizeApiKey( $input, 'deepseek_api_key', $this->deepSeekApiKey() ),
+			'deepseek_model'           => sanitize_text_field( (string) ( $input['deepseek_model'] ?? $this->deepSeekModel() ) ),
+			'openrouter_api_key'       => $this->sanitizeApiKey( $input, 'openrouter_api_key', $this->openRouterApiKey() ),
+			'openrouter_model'         => sanitize_text_field( (string) ( $input['openrouter_model'] ?? $this->openRouterModel() ) ),
+			'cloud_consent_at'         => $this->sanitizeCloudConsent( $input ),
 		);
 	}
 
@@ -733,14 +840,14 @@ final class Settings {
 	 *
 	 * @param array<string, mixed> $input Сырые данные из $_POST.
 	 */
-	private function sanitizeApiKey( array $input ): string {
-		if ( ! empty( $input['openai_api_key_clear'] ) ) {
+	private function sanitizeApiKey( array $input, string $field, string $current ): string {
+		if ( ! empty( $input[ $field . '_clear' ] ) ) {
 			return '';
 		}
 
-		$submitted = isset( $input['openai_api_key'] ) ? trim( (string) $input['openai_api_key'] ) : '';
+		$submitted = isset( $input[ $field ] ) ? trim( (string) $input[ $field ] ) : '';
 
-		return '' !== $submitted ? $submitted : $this->openAiApiKey();
+		return '' !== $submitted ? $submitted : $current;
 	}
 
 	/**

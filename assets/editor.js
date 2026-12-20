@@ -67,8 +67,73 @@
 		return '' === base || target.pathname === base || 0 === target.pathname.indexOf( base + '/' );
 	}
 
-	function say( text, state ) {
-		statusLine.textContent = text || '';
+	var errorNotices = {};
+
+	/**
+	 * Shows an error as a WP inline notice (bold message + hint line) right after the
+	 * status element, or removes the notice when there is no error. Text goes through
+	 * textContent only.
+	 *
+	 * @param {string}      key    Notice slot (one notice per status element).
+	 * @param {HTMLElement} anchor Status element the notice follows.
+	 * @param {string}      text   Error message, empty to remove the notice.
+	 * @param {string}      hint   What to do, may be empty.
+	 */
+	function showErrorNotice( key, anchor, text, hint ) {
+		var old = errorNotices[ key ];
+
+		if ( old && old.parentNode ) {
+			old.parentNode.removeChild( old );
+		}
+
+		errorNotices[ key ] = null;
+
+		if ( ! text || ! anchor || ! anchor.parentNode ) {
+			return;
+		}
+
+		var box = document.createElement( 'div' );
+		var title = document.createElement( 'p' );
+		var strong = document.createElement( 'strong' );
+
+		box.className = 'notice notice-error inline wp-mlp-editor__error';
+		box.setAttribute( 'role', 'alert' );
+		strong.textContent = text;
+		title.appendChild( strong );
+		box.appendChild( title );
+
+		if ( hint ) {
+			var hintLine = document.createElement( 'p' );
+
+			hintLine.textContent = hint;
+			box.appendChild( hintLine );
+		}
+
+		anchor.parentNode.insertBefore( box, anchor.nextSibling );
+		errorNotices[ key ] = box;
+	}
+
+	/**
+	 * Builds an Error from a REST error response; the hint (error_hint) is kept on it.
+	 *
+	 * @param {Object} data     Parsed JSON body.
+	 * @param {Object} response Fetch response.
+	 * @return {Error}
+	 */
+	function apiError( data, response ) {
+		var error = new Error( ( data && data.message ) || 'HTTP ' + response.status );
+
+		error.hint = data && data.data && data.data.error_hint ? String( data.data.error_hint ) : '';
+
+		return error;
+	}
+
+	function say( text, state, hint ) {
+		var isError = 'error' === state && !! text;
+
+		showErrorNotice( 'single', statusLine, isError ? text : '', hint || '' );
+		statusLine.hidden = isError;
+		statusLine.textContent = isError ? '' : ( text || '' );
 		statusLine.className = 'wp-mlp-editor__status' + ( state ? ' is-' + state : '' );
 	}
 
@@ -332,7 +397,7 @@
 			.then( function ( response ) {
 				if ( ! response.ok ) {
 					return response.json().then( function ( data ) {
-						throw new Error( data.message || 'HTTP ' + response.status );
+						throw apiError( data, response );
 					} );
 				}
 
@@ -345,7 +410,7 @@
 				targetField.focus();
 			} )
 			.catch( function ( error ) {
-				say( error.message || settings.i18n.aiFailed, 'error' );
+				say( error.message || settings.i18n.aiFailed, 'error', error.hint );
 			} );
 	}
 
@@ -444,13 +509,16 @@
 	 * @param {string} text  Текст.
 	 * @param {string} state Модификатор класса (error/ok) или пусто.
 	 */
-	function bulkSay( text, state ) {
+	function bulkSay( text, state, hint ) {
 		if ( ! bulkStatusBox ) {
 			return;
 		}
 
-		bulkStatusBox.hidden = ! text;
-		bulkStatusBox.textContent = text || '';
+		var isError = 'error' === state && !! text;
+
+		showErrorNotice( 'bulk', bulkStatusBox, isError ? text : '', hint || '' );
+		bulkStatusBox.hidden = ! text || isError;
+		bulkStatusBox.textContent = isError ? '' : ( text || '' );
 		bulkStatusBox.className = 'wp-mlp-editor__bulk-progress' + ( state ? ' is-' + state : '' );
 	}
 
@@ -583,12 +651,13 @@
 		 *
 		 * @param {string} message Текст ошибки.
 		 */
-		function abort( message ) {
+		function abort( message, hint ) {
 			bulkSay(
 				succeededChunks > 0
 					? settings.i18n.bulkPartialFailed.replace( '{reason}', message )
 					: message,
-				'error'
+				'error',
+				hint
 			);
 			bulkRenderList();
 			bulkBusy = false;
@@ -618,7 +687,7 @@
 				.then( function ( response ) {
 					if ( ! response.ok ) {
 						return response.json().then( function ( data ) {
-							throw new Error( data.message || 'HTTP ' + response.status );
+							throw apiError( data, response );
 						} );
 					}
 
@@ -646,7 +715,7 @@
 					next();
 				} )
 				.catch( function ( error ) {
-					abort( error.message || settings.i18n.bulkFailed );
+					abort( error.message || settings.i18n.bulkFailed, error.hint );
 				} );
 		}
 
@@ -678,7 +747,7 @@
 			.then( function ( response ) {
 				if ( ! response.ok ) {
 					return response.json().then( function ( data ) {
-						throw new Error( data.message || 'HTTP ' + response.status );
+						throw apiError( data, response );
 					} );
 				}
 
@@ -709,7 +778,7 @@
 				bulkRunChunks( data.chunks, finish );
 			} )
 			.catch( function ( error ) {
-				bulkSay( error.message || settings.i18n.bulkFailed, 'error' );
+				bulkSay( error.message || settings.i18n.bulkFailed, 'error', error.hint );
 				bulkBusy = false;
 				bulkStartBtn.disabled = false;
 			} );

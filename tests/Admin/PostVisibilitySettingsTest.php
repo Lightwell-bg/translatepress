@@ -75,7 +75,7 @@ final class PostVisibilitySettingsTest extends TestCase {
 	private function settingsPage( bool $withVisibility = true ): SettingsPage {
 		$settings = new Settings();
 
-		return new SettingsPage( $settings, new LanguagePacks(), new ProviderFactory( $settings ), $withVisibility ? $this->visibility() : null );
+		return new SettingsPage( $settings, new LanguagePacks(), $withVisibility ? $this->visibility() : null );
 	}
 
 	private function counts( SettingsPage $page ): string {

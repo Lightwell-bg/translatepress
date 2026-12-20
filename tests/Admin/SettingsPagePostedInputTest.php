@@ -12,7 +12,6 @@ namespace LingoCanvas\Tests\Admin;
 use LingoCanvas\Admin\SettingsPage;
 use LingoCanvas\I18n\LanguagePacks;
 use LingoCanvas\Settings\Settings;
-use LingoCanvas\Translation\ProviderFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -37,9 +36,7 @@ final class SettingsPagePostedInputTest extends TestCase {
 	}
 
 	private function page(): SettingsPage {
-		$settings = new Settings();
-
-		return new SettingsPage( $settings, new LanguagePacks(), new ProviderFactory( $settings, static fn( string $name ): ?string => null ) );
+		return new SettingsPage( new Settings(), new LanguagePacks() );
 	}
 
 	public function testUnknownPostKeysAreNotPassedOn(): void {
@@ -60,8 +57,8 @@ final class SettingsPagePostedInputTest extends TestCase {
 
 	public function testTagsAreStrippedAndSlashesRemoved(): void {
 		$_POST = array(
-			'openai_model' => ' gpt-<b>4</b>o ',
-			'languages'    => array(
+			'default_locale' => ' r<b>u</b> ',
+			'languages'      => array(
 				3 => array(
 					'locale'    => 'de',
 					'label'     => 'Deut<script>alert(1)</script>sch \\"x\\"',
@@ -74,7 +71,7 @@ final class SettingsPagePostedInputTest extends TestCase {
 
 		$input = $this->page()->postedInput();
 
-		$this->assertSame( 'gpt-4o', $input['openai_model'] );
+		$this->assertSame( 'ru', $input['default_locale'] );
 		// Ключ строки (номер для flag_file_3) сохранён.
 		$this->assertArrayHasKey( 3, $input['languages'] );
 		$this->assertSame( 'Deutsch "x"', $input['languages'][3]['label'] );
@@ -85,7 +82,7 @@ final class SettingsPagePostedInputTest extends TestCase {
 	public function testArraysInScalarFieldsAndNonArrayRowsAreIgnored(): void {
 		$_POST = array(
 			'default_locale'   => array( 'ru' ),
-			'openai_api_key'   => array( 'k' ),
+			'switcher_display' => array( 'flag' ),
 			'languages'        => array(
 				'not-a-row',
 				array( 'locale' => array( 'ru' ), 'slug' => 'ru' ),
@@ -95,7 +92,7 @@ final class SettingsPagePostedInputTest extends TestCase {
 		$input = $this->page()->postedInput();
 
 		$this->assertArrayNotHasKey( 'default_locale', $input );
-		$this->assertArrayNotHasKey( 'openai_api_key', $input );
+		$this->assertArrayNotHasKey( 'switcher_display', $input );
 		$this->assertSame( array( 1 => array( 'slug' => 'ru' ) ), $input['languages'] );
 	}
 
@@ -119,11 +116,7 @@ final class SettingsPagePostedInputTest extends TestCase {
 			'discover_strings'         => '1',
 			'delete_data_on_uninstall' => '1',
 			'untranslated_posts_mode'  => 'manual',
-			'openai_daily_char_limit'  => '5000',
-			'openai_api_key'           => 'sk-test-123',
-			'openai_model'             => 'gpt-4o-mini',
-			'openai_base_url'          => 'https://proxy.example.com/v1/',
-			'sitemap_excluded_slugs'   => "Cart\ncheckout",
+			'sitemap_excluded_slugs'  => "Cart\ncheckout",
 			'languages'                => array(
 				array( 'locale' => 'ru', 'slug' => 'ru', 'label' => 'Русский', 'status' => 'published', 'wp_locale' => 'ru_RU' ),
 				array( 'locale' => 'en', 'slug' => 'en', 'label' => 'English', 'status' => 'draft', 'wp_locale' => 'en_US' ),
@@ -140,9 +133,6 @@ final class SettingsPagePostedInputTest extends TestCase {
 		$this->assertFalse( $settings['discover_from_visitors'] );
 		$this->assertTrue( $settings['delete_data_on_uninstall'] );
 		$this->assertSame( 'manual', $settings['untranslated_posts_mode'] );
-		$this->assertSame( 5000, $settings['openai_daily_char_limit'] );
-		$this->assertSame( 'sk-test-123', $settings['openai_api_key'] );
-		$this->assertSame( 'https://proxy.example.com/v1', $settings['openai_base_url'] );
 		$this->assertSame( array( 'cart', 'checkout' ), $settings['sitemap_excluded_slugs'] );
 		$this->assertSame( 'Русский', $settings['languages']['ru']['label'] );
 		$this->assertSame( 'draft', $settings['languages']['en']['status'] );

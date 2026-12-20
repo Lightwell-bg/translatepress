@@ -85,6 +85,10 @@ final class HelpTabs implements Hookable {
 			return $this->settingsTabs();
 		}
 
+		if ( AiSettingsPage::MENU_SLUG === $page ) {
+			return $this->aiTabs();
+		}
+
 		if ( StringTranslationPage::MENU_SLUG === $page ) {
 			return $this->stringsTabs();
 		}
@@ -143,10 +147,34 @@ final class HelpTabs implements Hookable {
 					. '<p>' . esc_html__( 'Why an image and not an emoji: Windows cannot draw emoji flags at all — instead of a flag the visitor sees two letters. On a MacBook or phone everything looks fine, so the problem is easy to miss.', 'lingocanvas' ) . '</p>'
 					. '<p>' . esc_html__( 'In the dropdown the flag is always text: HTML itself does not allow an image inside it.', 'lingocanvas' ) . '</p>',
 			),
-			'ai' => array(
+		);
+	}
+
+	/**
+	 * Screen "AI translation".
+	 *
+	 * @return array<string, array{title: string, content: string}>
+	 */
+	private function aiTabs(): array {
+		return array(
+			'ai'       => array(
 				'title'   => __( 'AI translation', 'lingocanvas' ),
-				'content' => '<p>' . esc_html__( 'Without an OpenAI key there are simply no "Translate with AI" buttons — everything else works as usual.', 'lingocanvas' ) . '</p>'
-					. '<p>' . esc_html__( 'The plugin never translates on its own and never contacts OpenAI in the background: only when you click a button. The daily character limit caps spending, and a translation that is already saved is not paid for again.', 'lingocanvas' ) . '</p>',
+				'content' => '<p>' . esc_html__( 'Without a key (or a connected LingoCanvas Cloud) there are simply no "Translate with AI" buttons — everything else works as usual.', 'lingocanvas' ) . '</p>'
+					. '<p>' . esc_html__( 'The plugin never translates on its own and never contacts the AI provider in the background: only when you click a button. The daily character limit caps spending, and a translation that is already saved is not paid for again.', 'lingocanvas' ) . '</p>',
+			),
+			'deepseek' => array(
+				'title'   => __( 'DeepSeek', 'lingocanvas' ),
+				'content' => '<p>' . esc_html__( 'OpenAI does not serve every country, including Russia. DeepSeek works from there and translates well at a low price:', 'lingocanvas' ) . '</p>'
+					. '<ol>'
+					. '<li>' . esc_html__( 'Create a key at platform.deepseek.com/api_keys and top up the balance at platform.deepseek.com/top_up.', 'lingocanvas' ) . '</li>'
+					. '<li>' . esc_html__( 'Here, choose "DeepSeek" as the provider, paste the key into the "DeepSeek key" field and click "Save".', 'lingocanvas' ) . '</li>'
+					. '<li>' . esc_html__( 'In the "DeepSeek model" list keep deepseek-chat — it is marked as recommended.', 'lingocanvas' ) . '</li>'
+					. '</ol>',
+			),
+			'models'   => array(
+				'title'   => __( 'Choosing a model', 'lingocanvas' ),
+				'content' => '<p>' . esc_html__( 'Next to each model: $ is cheap, $$ is medium, $$$ is expensive. For translating site texts the cheap and mid-priced models are enough; the ones marked as recommended give the best price for the quality.', 'lingocanvas' ) . '</p>'
+					. '<p>' . esc_html__( 'The list is loaded from the provider, so new models appear on their own. If the provider cannot be reached, a built-in list is shown. "Refresh list" asks the provider again.', 'lingocanvas' ) . '</p>',
 			),
 		);
 	}

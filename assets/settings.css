@@ -79,6 +79,19 @@
 	color: #646970;
 }
 
+.mlp-model-field .mlp-model-filter {
+	display: block;
+	margin-bottom: 6px;
+}
+
+/* Errors (red) and fallback info (yellow) are WordPress inline notices under the dropdown. */
+.mlp-model-field .mlp-model-status.notice {
+	display: block;
+	margin: 8px 0 0;
+	max-width: 42em;
+	color: inherit;
+}
+
 .mlp-language-picker {
 	margin: 0 0 1.5em;
 }

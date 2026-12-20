@@ -32,6 +32,7 @@ use LingoCanvas\Support\Locale;
 use LingoCanvas\Support\ShortcodeGuard;
 use LingoCanvas\Translation\BatchChunker;
 use LingoCanvas\Translation\BulkTranslationMode;
+use LingoCanvas\Translation\ProviderErrorHint;
 use LingoCanvas\Translation\ProviderErrorInterface;
 use LingoCanvas\Translation\PostCommitValidator;
 use LingoCanvas\Translation\PostOccurrenceRows;
@@ -324,7 +325,7 @@ final class PostTranslationController implements Hookable {
 			return new WP_Error(
 				'lingocanvas_provider_unavailable',
 				__( 'AI translation is not set up.', 'lingocanvas' ),
-				array( 'status' => 400 )
+				ProviderErrorHint::errorData( 400, ProviderErrorHint::notConfigured() )
 			);
 		}
 
@@ -395,7 +396,7 @@ final class PostTranslationController implements Hookable {
 				null !== $detail
 					? sprintf( /* translators: %s: reason returned by the provider. */ __( 'Could not get a translation from the AI provider: %s', 'lingocanvas' ), $detail )
 					: __( 'Could not get a translation from the AI provider.', 'lingocanvas' ),
-				array( 'status' => 502 )
+				ProviderErrorHint::errorData( 502, ProviderErrorHint::forProvider( $this->provider ) )
 			);
 		}
 

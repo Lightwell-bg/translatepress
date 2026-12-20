@@ -419,9 +419,9 @@ final class ProviderFactoryTest extends TestCase {
 		$model = ProviderFactory::unavailableMessage( array( ProviderFactory::FIELD_MODEL ) );
 		$both  = ProviderFactory::unavailableMessage( array( ProviderFactory::FIELD_KEY, ProviderFactory::FIELD_MODEL ) );
 
-		$this->assertStringContainsString( 'enter the key in the plugin settings', $key );
+		$this->assertStringContainsString( 'enter the key in the AI translation settings', $key );
 		$this->assertStringNotContainsString( 'model', $key );
-		$this->assertStringContainsString( 'enter the model in the plugin settings', $model );
+		$this->assertStringContainsString( 'enter the model in the AI translation settings', $model );
 		$this->assertStringNotContainsString( 'key', $model );
 		$this->assertStringContainsString( 'the key and the model', $both );
 	}

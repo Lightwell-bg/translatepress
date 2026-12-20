@@ -389,12 +389,12 @@ final class CloudSectionTest extends TestCase {
 	public function testSettingsPageLoadRetriesAnUnconfirmedTokenOnlyWithConsent(): void {
 		update_option( CloudClient::UNCONFIRMED_OPTION, array( 'claim_id' => 'lcc_claim_abc', 'secret' => 'sec', 'expires_at' => time() + 600, 'received_at' => time() ), false );
 
-		$this->section( array( 'cloud_token' => self::TOKEN ) )->enqueue( 'toplevel_page_' . \LingoCanvas\Admin\SettingsPage::MENU_SLUG );
+		$this->section( array( 'cloud_token' => self::TOKEN ) )->enqueue( 'multilingual_page_' . \LingoCanvas\Admin\AiSettingsPage::MENU_SLUG );
 		$this->assertSame( array(), CloudHttp::$requests );
 		$this->assertNotFalse( get_option( CloudClient::UNCONFIRMED_OPTION, false ) );
 
 		CloudHttp::$queue[] = CloudHttp::json( 200, array( 'status' => 'confirmed' ) );
-		$this->section( array( 'cloud_token' => self::TOKEN, 'cloud_consent_at' => 1700000000 ) )->enqueue( 'toplevel_page_' . \LingoCanvas\Admin\SettingsPage::MENU_SLUG );
+		$this->section( array( 'cloud_token' => self::TOKEN, 'cloud_consent_at' => 1700000000 ) )->enqueue( 'multilingual_page_' . \LingoCanvas\Admin\AiSettingsPage::MENU_SLUG );
 		$this->assertCount( 1, CloudHttp::$requests );
 		$this->assertFalse( get_option( CloudClient::UNCONFIRMED_OPTION, false ) );
 	}
@@ -820,7 +820,20 @@ final class CloudSectionTest extends TestCase {
 
 		$this->assertMatchesRegularExpression( '/value="cloud" checked="checked"/', $cloud );
 		$this->assertMatchesRegularExpression( '/value="openai" checked="checked"/', $own );
-		$this->assertStringContainsString( 'Own API key (OpenAI-compatible)', $own );
-		$this->assertStringContainsString( 'LingoCanvas Cloud (paid service by CenterAI)', $own );
+		$this->assertStringContainsString( 'OpenAI (own API key)', $own );
+		$this->assertStringContainsString( 'DeepSeek (own API key) — works from Russia', $own );
+		$this->assertStringContainsString( 'OpenRouter (own API key)', $own );
+		$this->assertStringContainsString( '> LingoCanvas Cloud</label>', $own );
+		$this->assertStringNotContainsString( 'paid service by CenterAI', $own );
+		$this->assertLessThan( strpos( $own, 'value="deepseek"' ), strpos( $own, 'value="openai"' ) );
+		$this->assertLessThan( strpos( $own, 'value="openrouter"' ), strpos( $own, 'value="deepseek"' ) );
+		$this->assertLessThan( strpos( $own, 'value="cloud"' ), strpos( $own, 'value="openrouter"' ) );
+	}
+
+	public function testProviderRadioChecksDeepSeekWhenSelected(): void {
+		$html = $this->section( array( 'provider' => Settings::PROVIDER_DEEPSEEK ) )->providerHtml();
+
+		$this->assertMatchesRegularExpression( '/value="deepseek" checked="checked"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/value="openai" checked/', $html );
 	}
 }

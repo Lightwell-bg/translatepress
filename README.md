@@ -378,12 +378,37 @@ The archive is named after the version (`dist/lingocanvas-0.3.14.zip`); an exist
 
 `readme.txt` is the WordPress.org readme (plugin directory page); `README.md` / `README_RU.md` are the repository docs.
 
+## Connecting DeepSeek (AI translation that works from Russia)
+
+OpenAI does not serve every country (including Russia), so the plugin can use DeepSeek with your own key. It is cheap and translates well. All AI settings live on their own screen: **WordPress admin → "Multilingual" → "AI translation"** (right below "Languages").
+
+1. Create a key at <https://platform.deepseek.com/api_keys> ("Create new API key", copy the key right away — it is shown once).
+2. Top up the balance at <https://platform.deepseek.com/top_up> (without money on the account requests are rejected: the plugin then shows a red notice "no money left").
+3. WordPress admin → "Multilingual" → "AI translation". In "AI translation provider" choose **"DeepSeek (own API key) — works from Russia"**.
+4. Paste the key into the "DeepSeek key" field and click "Save". A line "The key is stored in the database … Ends with «…»" appears.
+5. In the "DeepSeek model" drop-down pick **`deepseek-chat`** (it is marked "★ recommended") and click "Save" again.
+
+The model drop-down is always current: the list is loaded live from the provider (cached for 12 hours, the "Refresh list" button reloads it). Next to each model: `$` cheap, `$$` medium, `$$$` expensive, plus a short note on quality; under the field there is a link to the provider's current prices. Without a saved key (or if the provider cannot be reached) a built-in list is shown in a yellow notice; real errors (key rejected, no money, country blocked, no network) are shown in a red notice with an explanation of what to do. "Other model…" lets you type an identifier by hand.
+
+Alternatively set the key in `wp-config.php`: `define( 'LINGOCANVAS_DEEPSEEK_API_KEY', 'sk-...' );` and optionally `define( 'LINGOCANVAS_DEEPSEEK_MODEL', 'deepseek-chat' );`; or in the environment / `.env`: `DEEPSEEK_API_KEY=` and `DEEPSEEK_MODEL=` (the same lookup order as for OpenAI, see below). The daily character limit is shared by both own-key providers.
+
+## Connecting OpenRouter (hundreds of models with one key)
+
+OpenRouter is an OpenAI-compatible gateway: one key gives access to models of many vendors (OpenAI, DeepSeek, Google, Anthropic, Meta …).
+
+1. Create a key at <https://openrouter.ai/keys> and top up the credits at <https://openrouter.ai/credits>.
+2. WordPress admin → "Multilingual" → "AI translation" → provider **"OpenRouter (own API key)"**.
+3. Paste the key into "OpenRouter key" and click "Save".
+4. Pick a model in the "OpenRouter model" drop-down (default `deepseek/deepseek-chat`; recommended models are marked "★ recommended"). The list is large, so use the filter field above it. Next to each model the real price in USD per 1M tokens (input / output) is shown, models without a price are marked "?", free models (`:free`) are cheap but have strict rate limits. Click "Save" again.
+
+Constants / environment: `LINGOCANVAS_OPENROUTER_API_KEY`, `LINGOCANVAS_OPENROUTER_MODEL` in `wp-config.php`, or `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` in the environment / `.env`. The plugin sends the `HTTP-Referer` (your site address) and `X-Title: LingoCanvas` headers that OpenRouter uses for attribution.
+
 ## Connecting OpenAI (AI translation)
 
 Without this step the plugin works as usual — the "Translate with AI" button is simply not visible, neither in the string list nor in the editor. No access to the hosting files is needed — everything is through the admin (or, optionally, through `wp-config.php`, see below).
 
-1. "Multilingual → Languages". In the "OpenAI key" block enter the key — <https://platform.openai.com/api-keys>. API documentation: <https://platform.openai.com/docs>.
-2. Below is "OpenAI model": a drop-down with the models the API currently offers for your key (loaded live from `{API address}/models`, cached for 12 hours; the "Refresh list" button reloads it; "Other model…" lets you type an identifier by hand, e.g. for a proxy). The list appears once the key is saved. Touch "API address" only for your own proxy/compatible gateway; the default is `api.openai.com`.
+1. "Multilingual → AI translation". Choose "OpenAI (own API key)" as the provider and in the "OpenAI key" block enter the key — <https://platform.openai.com/api-keys>. API documentation: <https://platform.openai.com/docs>.
+2. Below is "OpenAI model": a drop-down with the models the API currently offers for your key (loaded live from `{API address}/models`, cached for 12 hours; the "Refresh list" button reloads it; "Other model…" lets you type an identifier by hand, e.g. for a proxy). Without a saved key a built-in list is shown. Touch "API address" only for your own proxy/compatible gateway; the default is `api.openai.com`.
 3. Save. In the same block "Key saved, ends with «…»" appears — the key itself is never shown again, and the field for entering a new value is always empty. To replace the key, enter a new one; to keep it as is, just do not touch the field when saving other settings; to delete it, tick "Delete the saved key".
 4. Set the daily character limit (100,000 by default) — this is protection against accidental spending, not automation: the plugin translates nothing by itself, the limit just caps the amount you can spend by pressing the button.
 
@@ -401,7 +426,7 @@ For each of the three fields (key, model, API address) the sources are checked i
    define( 'LINGOCANVAS_OPENAI_MODEL', 'gpt-5.6-terra' );
    ```
 
-2. **Admin settings** ("Multilingual → Languages") — stored in the database.
+2. **Admin settings** ("Multilingual → AI translation") — stored in the database.
 3. **The file `wp-content/lingocanvas.env.php`** — the format is like `.env.example` (`OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL`), but **the first line must be `<?php exit; ?>`**. The file lies inside the web root, and this line makes a direct request to it execute PHP and print nothing. Without the guard line the file is not read, and a warning appears on the settings page:
 
    ```
@@ -415,7 +440,7 @@ For each of the three fields (key, model, API address) the sources are checked i
 
 **Never put an ordinary `.env` or `lingocanvas.env` inside `wp-content`** — that folder is served by the web server, and a file with the key can be downloaded by a direct link. The most reliable option is constants in `wp-config.php`.
 
-Methods 1–4 survive replacing the plugin. **Replacing the plugin through "Upload plugin" (ZIP) deletes the whole plugin folder — together with the `.env` inside it, and the key is lost.** If the key currently lives in the plugin's `.env`, a warning appears on the settings page: paste the key into the field or move it to `wp-content/lingocanvas.env.php`. The key source status (without the key itself) is visible on the "Languages" page.
+Methods 1–4 survive replacing the plugin. **Replacing the plugin through "Upload plugin" (ZIP) deletes the whole plugin folder — together with the `.env` inside it, and the key is lost.** If the key currently lives in the plugin's `.env`, a warning appears on the settings page: paste the key into the field or move it to `wp-content/lingocanvas.env.php`. The key source status (without the key itself) is visible on the "AI translation" page.
 
 API address: an empty field in the admin means "not set" (taken from the environment, otherwise `https://api.openai.com/v1`); any non-empty value, including the standard address, is set explicitly and takes precedence over the environment.
 
@@ -437,7 +462,7 @@ The class must implement `LingoCanvas\Translation\ProviderInterface`.
 
 A message like `Failed to get a translation from OpenAI: network error: cURL error 28: Operation timed out after ... with 0 bytes received` means the request to OpenAI got no response at all — no error and no start of data — within the allotted time. The plugin makes **up to two attempts of 45 seconds each** with a pause between them and, for the duration of the request itself, raises PHP's `max_execution_time` so the hosting does not cut it off earlier — if the message still appeared, both attempts failed to reach the server. Beyond that it is not the plugin's job: it honestly waited and clearly reported the failure, but cannot get around a broken connection. What to check:
 
-- **API address** ("Multilingual → Languages → API address"): by default `api.openai.com` — if your own proxy/gateway is set there, the problem may be in it and not in OpenAI;
+- **API address** ("Multilingual → AI translation → API address"): by default `api.openai.com` — if your own proxy/gateway is set there, the problem may be in it and not in OpenAI;
 - **The hosting's outgoing connections**: some cheap plans block or heavily throttle outgoing HTTPS to non-standard addresses — ask hosting support whether `curl https://api.openai.com` works from the server at all;
 - **OpenAI status**: <https://status.openai.com> — if they have an outage, waiting 30–45 seconds is pointless with any timeout;
 - **Content size**: with "Translate the whole content with AI" the text is cut into chunks of ~6000 characters (`BatchChunker`) — if the error is stable on the same large chunk while small strings translate fine, it is not about the connection but about the model not fitting into the allotted time on exactly that volume.
@@ -448,8 +473,8 @@ If the error is not a one-off but stable, the translation spoils nothing in any 
 
 LingoCanvas Cloud is an optional paid translation service by CenterAI (translation is performed by DeepSeek, servers in China). It is an alternative to your own OpenAI key: manual translation and the own-key mode stay free and work without registration. Texts being translated (including drafts and private posts), the languages, the site name and the optional e-mail are sent to `cloud.centerai.eu` only after you tick the consent box and select the provider. Terms: <https://centerai.eu/lingocanvas/terms/>, Privacy Policy: <https://centerai.eu/lingocanvas/privacy/>.
 
-1. "Multilingual → Languages". In the row "LingoCanvas Cloud" read the notice, tick "I agree to send texts for translation to LingoCanvas Cloud" (optionally enter an e-mail) and click "Subscribe — Starter, 9 € / month (100,000 characters)".
-2. You are taken to the Stripe payment page (`checkout.stripe.com`). Pay, then come back to the "Languages" page. While the payment is not confirmed the page shows "Waiting for payment confirmation…" and checks it every 5 seconds for up to 10 minutes; "Check payment" checks right now. "Cancel" first checks the payment once more (if it is already confirmed, the site connects), otherwise it moves the pending payment aside on this site until its session expires; if you had already paid, the button "Already paid? Check again" checks it later (do not cancel a payment you have made — the confirmation can take a minute). Clicking "Subscribe" twice, or in two tabs, leads to the same Stripe payment instead of creating a second one. If the response with the connection key is lost on the way, the next check simply fetches the key again (the service re-issues it for 24 hours until the plugin confirms receipt; the plugin retries the confirmation later if it fails). If the 24 hours have passed and the key still did not reach this site, the page shows the claim ID to quote to support; the pending payment is kept. When the payment is confirmed the site connects by itself and the provider switches to LingoCanvas Cloud.
+1. "Multilingual → AI translation". In the row "LingoCanvas Cloud" read the notice, tick "I agree to send texts for translation to LingoCanvas Cloud" (optionally enter an e-mail) and click "Subscribe — Starter, 9 € / month (100,000 characters)".
+2. You are taken to the Stripe payment page (`checkout.stripe.com`). Pay, then come back to the "AI translation" page. While the payment is not confirmed the page shows "Waiting for payment confirmation…" and checks it every 5 seconds for up to 10 minutes; "Check payment" checks right now. "Cancel" first checks the payment once more (if it is already confirmed, the site connects), otherwise it moves the pending payment aside on this site until its session expires; if you had already paid, the button "Already paid? Check again" checks it later (do not cancel a payment you have made — the confirmation can take a minute). Clicking "Subscribe" twice, or in two tabs, leads to the same Stripe payment instead of creating a second one. If the response with the connection key is lost on the way, the next check simply fetches the key again (the service re-issues it for 24 hours until the plugin confirms receipt; the plugin retries the confirmation later if it fails). If the 24 hours have passed and the key still did not reach this site, the page shows the claim ID to quote to support; the pending payment is kept. When the payment is confirmed the site connects by itself and the provider switches to LingoCanvas Cloud.
 3. The connected site shows the plan, subscription status, renewal date ("Ends on …" if canceled), characters left this month, extra-pack characters and the number of sites ("Refresh" bypasses the 60-second cache). "Buy 250,000 characters — 7 €" needs a live subscription; "Subscribe again" appears when the subscription is not live; "Manage subscription" opens the Stripe portal (card, cancel, invoices).
 4. The provider radio ("Own API key" / "LingoCanvas Cloud") is saved with the rest of the settings. Un-ticking the consent box and saving stops all requests to Cloud: no account status, no payment polling and no billing buttons (they explain the reason) — even when the site token is set in `wp-config.php`; AI buttons then explain what is missing.
 5. Repeated translation requests: the request ID of every translation request is stored in the database (option `lingocanvas_cloud_ops`, 24 hours, up to 200 entries), so a second click on the same strings after a timeout resends the same ID and the service answers without charging again. If the service asks to wait longer than 10 seconds ("busy"), the plugin stops and tells you after how many seconds to try again.
@@ -478,7 +503,7 @@ src/
                             editor mode and node markers
   Storage/                  DB schema, repositories, object cache, daily budget
   Translation/              ProviderInterface, ManualProvider, OpenAiProvider
-  Admin/                    "Languages", "String translation", "Visual editor"
+  Admin/                    "Languages", "AI translation", "String translation", "Visual editor"
   Rest/                     translation and block endpoints
   Frontend/                 language switcher, hreflang and canonical
 docs/technical-spec.md      the full technical specification
@@ -597,8 +622,10 @@ The `cloud/` folder holds the backend of the paid "LingoCanvas Cloud" translatio
 
 | Service | Why | Where to get a key | Where to enter it |
 |---|---|---|---|
-| OpenAI (optional) | the "Translate with AI" button | <https://platform.openai.com/api-keys> ([docs](https://platform.openai.com/docs)) | "Multilingual → Languages → OpenAI key" (stored in the database), or `LINGOCANVAS_OPENAI_API_KEY` in `wp-config.php` — see "Connecting OpenAI" above |
-| LingoCanvas Cloud (optional, paid) | AI translation without your own key | subscribe on the plugin settings page (Stripe checkout); the site token arrives automatically | "Multilingual → Languages → LingoCanvas Cloud" (stored in the database), or `LINGOCANVAS_CLOUD_TOKEN` in `wp-config.php` — see "Connecting LingoCanvas Cloud" above |
+| OpenAI (optional) | the "Translate with AI" button | <https://platform.openai.com/api-keys> ([docs](https://platform.openai.com/docs)) | "Multilingual → AI translation → OpenAI key" (stored in the database), or `LINGOCANVAS_OPENAI_API_KEY` in `wp-config.php` — see "Connecting OpenAI" above |
+| OpenRouter (optional) | the "Translate with AI" button | <https://openrouter.ai/keys> (credits: <https://openrouter.ai/credits>) | "Multilingual → AI translation → OpenRouter key" (stored in the database), or `LINGOCANVAS_OPENROUTER_API_KEY` / `LINGOCANVAS_OPENROUTER_MODEL` in `wp-config.php`, or `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` in the environment — see "Connecting OpenRouter" above |
+| DeepSeek (optional, works from Russia) | the "Translate with AI" button | <https://platform.deepseek.com/api_keys> (top up: <https://platform.deepseek.com/top_up>) | "Multilingual → AI translation → DeepSeek key" (stored in the database), or `LINGOCANVAS_DEEPSEEK_API_KEY` / `LINGOCANVAS_DEEPSEEK_MODEL` in `wp-config.php`, or `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` in the environment — see "Connecting DeepSeek" above |
+| LingoCanvas Cloud (optional, paid) | AI translation without your own key | subscribe on the plugin settings page (Stripe checkout); the site token arrives automatically | "Multilingual → AI translation → LingoCanvas Cloud" (stored in the database), or `LINGOCANVAS_CLOUD_TOKEN` in `wp-config.php` — see "Connecting LingoCanvas Cloud" above |
 
 ## License
 

@@ -295,10 +295,6 @@ msgid "OpenAI model"
 msgstr "Модель OpenAI"
 
 #: src/Admin/SettingsPage.php
-msgid "Save the OpenAI key first — then a list of models will appear here."
-msgstr "Сначала сохраните ключ OpenAI — тогда здесь появится список моделей."
-
-#: src/Admin/SettingsPage.php
 msgid "The field is empty — without it the \"Translate with AI\" button will not appear, even if a key is saved."
 msgstr "Поле пустое — без него кнопка «Перевести с ИИ» не появится, даже если ключ сохранён."
 
@@ -318,9 +314,9 @@ msgstr "Меняйте только для своего прокси или со
 msgid "Daily character limit"
 msgstr "Дневной лимит символов"
 
-#: src/Admin/SettingsPage.php
-msgid "How many characters in total can be sent to OpenAI per day by clicking \"Translate with AI\". A safeguard against accidental spending, not automation — the plugin never translates anything on its own."
-msgstr "Сколько символов в сумме можно отправить в OpenAI за день, нажимая «Перевести с ИИ». Защита от случайных расходов, не автоматизация — плагин ничего не переводит сам."
+#: src/Admin/AiSettingsPage.php
+msgid "How many characters in total can be sent to the AI provider per day by clicking \"Translate with AI\". A safeguard against accidental spending, not automation — the plugin never translates anything on its own."
+msgstr "Сколько символов в сумме можно отправить ИИ-провайдеру за день, нажимая «Перевести с ИИ». Защита от случайных расходов, не автоматизация — плагин ничего не переводит сам."
 
 #: src/Admin/SettingsPage.php
 #: src/Admin/EditorPage.php
@@ -604,12 +600,12 @@ msgid "AI translation"
 msgstr "Перевод с ИИ"
 
 #: src/Admin/HelpTabs.php
-msgid "Without an OpenAI key there are simply no \"Translate with AI\" buttons — everything else works as usual."
-msgstr "Без ключа OpenAI кнопок «Перевести с ИИ» просто нет — всё остальное работает как обычно."
+msgid "Without a key (or a connected LingoCanvas Cloud) there are simply no \"Translate with AI\" buttons — everything else works as usual."
+msgstr "Без ключа (или подключённого LingoCanvas Cloud) кнопок «Перевести с ИИ» просто нет — всё остальное работает как обычно."
 
 #: src/Admin/HelpTabs.php
-msgid "The plugin never translates on its own and never contacts OpenAI in the background: only when you click a button. The daily character limit caps spending, and a translation that is already saved is not paid for again."
-msgstr "Плагин никогда не переводит сам и не ходит в OpenAI в фоне: только по нажатию кнопки. Дневной лимит символов ограничивает расход, а уже сохранённый перевод повторно не оплачивается."
+msgid "The plugin never translates on its own and never contacts the AI provider in the background: only when you click a button. The daily character limit caps spending, and a translation that is already saved is not paid for again."
+msgstr "Плагин никогда не переводит сам и не обращается к ИИ-провайдеру в фоне: только по нажатию кнопки. Дневной лимит символов ограничивает расход, а уже сохранённый перевод повторно не оплачивается."
 
 #: src/Admin/HelpTabs.php
 msgid "Which tab"
@@ -1576,19 +1572,19 @@ msgid "Plugin: %s"
 msgstr "Плагин: %s"
 
 #: src/Translation/ProviderFactory.php
-msgid "enter the key and the model in the plugin settings"
-msgstr "укажите ключ и модель в настройках плагина"
+msgid "enter the key and the model in the AI translation settings"
+msgstr "укажите ключ и модель в настройках «Перевод с ИИ»"
 
 #: src/Translation/ProviderFactory.php
-msgid "enter the model in the plugin settings"
-msgstr "укажите модель в настройках плагина"
+msgid "enter the model in the AI translation settings"
+msgstr "укажите модель в настройках «Перевод с ИИ»"
 
 #: src/Translation/ProviderFactory.php
-msgid "enter the key in the plugin settings"
-msgstr "укажите ключ в настройках плагина"
+msgid "enter the key in the AI translation settings"
+msgstr "укажите ключ в настройках «Перевод с ИИ»"
 
 #: src/Translation/ProviderFactory.php
-#. translators: %s: what to configure, e.g. "enter the key in the plugin settings"
+#. translators: %s: what to configure, e.g. "enter the key in the AI translation settings"
 msgid "AI translation is not set up: %s."
 msgstr "Перевод с ИИ не настроен: %s."
 
@@ -1603,8 +1599,8 @@ msgid "This secondary language is not in the settings."
 msgstr "Такого дополнительного языка нет в настройках."
 
 #: src/Rest/TranslationsController.php
-msgid "AI translation is not set up: enter the key in the plugin settings."
-msgstr "Перевод с ИИ не настроен: укажите ключ в настройках плагина."
+msgid "AI translation is not set up: enter the key in the AI translation settings."
+msgstr "Перевод с ИИ не настроен: укажите ключ в настройках «Перевод с ИИ»."
 
 #: src/Rest/TranslationsController.php
 #: src/Rest/PostTranslationController.php
@@ -1689,9 +1685,10 @@ msgstr "Адрес"
 msgid "(no title)"
 msgstr "(без названия)"
 
-#: src/Rest/OpenAiModelsController.php
-msgid "Save the OpenAI key first; the list of models will then appear here."
-msgstr "Сначала сохраните ключ OpenAI — тогда здесь появится список моделей."
+#: src/Rest/AiModelsController.php
+#. translators: %s: provider name, OpenAI or DeepSeek
+msgid "Save the %s key first; the list of models will then appear here."
+msgstr "Сначала сохраните ключ %s — тогда здесь появится список моделей."
 
 #: src/Rest/OpenAiModelsController.php
 msgid "Network error: "
@@ -1836,12 +1833,12 @@ msgid "LingoCanvas Cloud returned an unexpected payment address. Please try agai
 msgstr "LingoCanvas Cloud вернул неожиданный адрес оплаты. Попробуйте позже."
 
 #: src/Translation/ProviderFactory.php
-msgid "LingoCanvas Cloud is not connected: connect this site in the plugin settings."
-msgstr "LingoCanvas Cloud не подключён: подключите сайт в настройках плагина."
+msgid "LingoCanvas Cloud is not connected: connect this site in the AI translation settings."
+msgstr "LingoCanvas Cloud не подключён: подключите сайт в настройках «Перевод с ИИ»."
 
 #: src/Translation/ProviderFactory.php
-msgid "LingoCanvas Cloud is not enabled: confirm sending texts to the service in the plugin settings."
-msgstr "LingoCanvas Cloud не включён: подтвердите отправку текстов в сервис в настройках плагина."
+msgid "LingoCanvas Cloud is not enabled: confirm sending texts to the service in the AI translation settings."
+msgstr "LingoCanvas Cloud не включён: подтвердите отправку текстов в сервис в настройках «Перевод с ИИ»."
 
 #: src/Admin/CloudActions.php
 msgid "This site is already connected to LingoCanvas Cloud."
@@ -1902,12 +1899,12 @@ msgid "AI translation provider"
 msgstr "Провайдер ИИ-перевода"
 
 #: src/Admin/CloudSection.php
-msgid "Own API key (OpenAI-compatible)"
-msgstr "Свой API-ключ (совместимый с OpenAI)"
+msgid "OpenAI (own API key)"
+msgstr "OpenAI (свой API-ключ)"
 
 #: src/Admin/CloudSection.php
-msgid "LingoCanvas Cloud (paid service by CenterAI)"
-msgstr "LingoCanvas Cloud (платный сервис CenterAI)"
+msgid "DeepSeek (own API key) — works from Russia"
+msgstr "DeepSeek (свой API-ключ) — работает из России"
 
 #: src/Admin/SettingsPage.php
 msgid "LingoCanvas Cloud"
@@ -2126,3 +2123,247 @@ msgstr "Если вы уже заплатили, не отменяйте: под
 #: src/Rest/CloudController.php
 msgid "Status is not loaded: you have not agreed to send texts to LingoCanvas Cloud. Tick the agreement above and save the settings."
 msgstr "Состояние не загружено: вы не согласились отправлять тексты в LingoCanvas Cloud. Отметьте согласие выше и сохраните настройки."
+
+#: src/Admin/AiSettingsPage.php
+msgid "★ recommended"
+msgstr "★ рекомендуем"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Showing built-in list"
+msgstr "Показан встроенный список"
+
+#: src/Admin/AiSettingsPage.php
+msgid "AI translation runs only when you click \"Translate with AI\" in the editor or on the string translation screen. Choose who translates and enter the access data."
+msgstr "Перевод с ИИ запускается только по нажатию «Перевести с ИИ» в редакторе или на экране перевода строк. Выберите, кто переводит, и введите данные для доступа."
+
+#: src/Admin/AiSettingsPage.php
+msgid "DeepSeek key"
+msgstr "Ключ DeepSeek"
+
+#: src/Admin/AiSettingsPage.php
+msgid "DeepSeek model"
+msgstr "Модель DeepSeek"
+
+#: src/Admin/AiSettingsPage.php
+#. translators: %s: link to the DeepSeek balance top-up page
+msgid "DeepSeek works from Russia. Top up the balance before the first translation: %s."
+msgstr "DeepSeek работает из России. Перед первым переводом пополните баланс: %s."
+
+#: src/Admin/AiSettingsPage.php
+msgid "$ cheap · $$ medium · $$$ expensive. Current prices:"
+msgstr "$ дёшево · $$ средне · $$$ дорого. Актуальные цены:"
+
+#: src/Admin/AiSettingsPage.php
+#. translators: %s: provider name, OpenAI or DeepSeek
+msgid "AI translation will not work until you enter the %s key."
+msgstr "Перевод с ИИ не заработает, пока вы не введёте ключ %s."
+
+#: src/Admin/AiSettingsPage.php
+#. translators: %s: provider name, OpenAI or DeepSeek
+msgid "AI translation will not work until you choose the %s model."
+msgstr "Перевод с ИИ не заработает, пока вы не выберете модель %s."
+
+#: src/Admin/HelpTabs.php
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+#: src/Admin/HelpTabs.php
+msgid "OpenAI does not serve every country, including Russia. DeepSeek works from there and translates well at a low price:"
+msgstr "OpenAI доступен не во всех странах, в том числе в России. DeepSeek оттуда работает и хорошо переводит по низкой цене:"
+
+#: src/Admin/HelpTabs.php
+msgid "Create a key at platform.deepseek.com/api_keys and top up the balance at platform.deepseek.com/top_up."
+msgstr "Создайте ключ на platform.deepseek.com/api_keys и пополните баланс на platform.deepseek.com/top_up."
+
+#: src/Admin/HelpTabs.php
+msgid "Here, choose \"DeepSeek\" as the provider, paste the key into the \"DeepSeek key\" field and click \"Save\"."
+msgstr "Здесь выберите провайдера «DeepSeek», вставьте ключ в поле «Ключ DeepSeek» и нажмите «Сохранить»."
+
+#: src/Admin/HelpTabs.php
+msgid "In the \"DeepSeek model\" list keep deepseek-chat — it is marked as recommended."
+msgstr "В списке «Модель DeepSeek» оставьте deepseek-chat — он помечен как рекомендуемый."
+
+#: src/Admin/HelpTabs.php
+msgid "Choosing a model"
+msgstr "Как выбрать модель"
+
+#: src/Admin/HelpTabs.php
+msgid "Next to each model: $ is cheap, $$ is medium, $$$ is expensive. For translating site texts the cheap and mid-priced models are enough; the ones marked as recommended give the best price for the quality."
+msgstr "Рядом с каждой моделью: $ — дёшево, $$ — средне, $$$ — дорого. Для перевода текстов сайта хватает дешёвых и средних моделей; помеченные как рекомендуемые дают лучшую цену за качество."
+
+#: src/Admin/HelpTabs.php
+msgid "The list is loaded from the provider, so new models appear on their own. If the provider cannot be reached, a built-in list is shown. \"Refresh list\" asks the provider again."
+msgstr "Список загружается у провайдера, поэтому новые модели появляются сами. Если провайдер недоступен, показывается встроенный список. «Обновить список» запрашивает провайдера заново."
+
+#: src/Admin/StringTranslationPage.php
+msgid "Multilingual → AI translation"
+msgstr "Мультиязычность → Перевод с ИИ"
+
+#: src/Admin/StringTranslationPage.php
+msgctxt "mid-sentence"
+msgid "DeepSeek key"
+msgstr "ключ DeepSeek"
+
+#: src/Admin/StringTranslationPage.php
+msgctxt "mid-sentence"
+msgid "DeepSeek model"
+msgstr "модель DeepSeek"
+
+#: src/Translation/ModelCatalog.php
+msgid "Very cheap with high quality: the best price/quality for translation"
+msgstr "Очень дёшево при высоком качестве: лучшее соотношение цены и качества для перевода"
+
+#: src/Translation/ModelCatalog.php
+msgid "Thinking mode: slower and more expensive, no gain for translation"
+msgstr "Режим размышления: медленнее и дороже, для перевода выигрыша нет"
+
+#: src/Translation/ModelCatalog.php
+msgid "Cheapest and fastest; fine for short interface strings, weaker on long texts"
+msgstr "Самая дешёвая и быстрая; подходит для коротких строк интерфейса, на длинных текстах слабее"
+
+#: src/Translation/ModelCatalog.php
+msgid "Reasoning model: slow and expensive, no gain for translation"
+msgstr "Модель с рассуждением: медленная и дорогая, для перевода выигрыша нет"
+
+#: src/Translation/ModelCatalog.php
+msgid "Most expensive; not needed for translation"
+msgstr "Самая дорогая; для перевода не нужна"
+
+#: src/Translation/ModelCatalog.php
+msgid "Cheap and fast; good quality for most site texts"
+msgstr "Дёшево и быстро; хорошее качество для большинства текстов сайта"
+
+#: src/Translation/ModelCatalog.php
+msgid "Outdated: cheap, but noticeably weaker translations"
+msgstr "Устарела: дёшево, но переводит заметно хуже"
+
+#: src/Translation/ModelCatalog.php
+msgid "ChatGPT alias that changes without notice; prefer a fixed model"
+msgstr "Псевдоним ChatGPT, который меняется без предупреждения; лучше выбрать фиксированную модель"
+
+#: src/Translation/ModelCatalog.php
+msgid "Best quality, several times more expensive than mini"
+msgstr "Лучшее качество, в несколько раз дороже, чем mini"
+
+#: src/Translation/ModelCatalog.php
+msgid "No price/quality data for this model; check the provider's price page"
+msgstr "Нет данных о цене и качестве этой модели; проверьте страницу цен провайдера"
+
+#: src/Rest/AiModelsController.php
+msgid "The provider does not serve the country where your server is located. Choose DeepSeek or OpenRouter as the provider."
+msgstr "Провайдер не обслуживает страну, где находится ваш сервер. Выберите DeepSeek или OpenRouter в качестве провайдера."
+
+#: src/Rest/AiModelsController.php
+msgid "Paste the key above and click Save; until then the built-in list is shown."
+msgstr "Вставьте ключ выше и нажмите «Сохранить»; пока этого нет, показан встроенный список."
+
+#: src/Rest/AiModelsController.php
+msgid "Your server could not reach the provider. Check the server's internet access or try later."
+msgstr "Ваш сервер не смог связаться с провайдером. Проверьте доступ сервера в интернет или попробуйте позже."
+
+#: src/Translation/ProviderErrorHint.php
+msgid "The provider blocks requests from your server's country. Choose DeepSeek or OpenRouter in \"Multilingual → AI translation\"; DeepSeek works from Russia."
+msgstr "Провайдер блокирует запросы из страны вашего сервера. Выберите DeepSeek или OpenRouter в разделе «Мультиязычность → Перевод с ИИ»; DeepSeek работает из России."
+
+#: src/Rest/AiModelsController.php
+msgid "Your provider account has no money left. Top up the balance (platform.deepseek.com/top_up) and try again."
+msgstr "На счёте у провайдера закончились деньги. Пополните баланс (platform.deepseek.com/top_up) и повторите."
+
+#: src/Rest/AiModelsController.php
+msgid "Your provider account has no money left. Top up the balance in your account and try again."
+msgstr "На счёте у провайдера закончились деньги. Пополните баланс в личном кабинете и повторите."
+
+#: src/Rest/AiModelsController.php
+msgid "The key was rejected: check that it is copied completely, without spaces, and has not been deleted in the provider's account."
+msgstr "Ключ отклонён: проверьте, что он скопирован целиком, без пробелов, и не удалён в кабинете провайдера."
+
+#: src/Rest/AiModelsController.php
+msgid "Too many requests or the quota is exhausted. Wait a minute or check the limits in your provider account."
+msgstr "Слишком много запросов или исчерпана квота. Подождите минуту или проверьте лимиты в кабинете провайдера."
+
+#: src/Rest/AiModelsController.php
+msgid "The provider returned an error. Try again later; if it repeats, check the API address."
+msgstr "Провайдер вернул ошибку. Повторите позже; если повторяется, проверьте адрес API."
+
+#: src/Admin/AiSettingsPage.php
+msgid "OpenRouter key"
+msgstr "Ключ OpenRouter"
+
+#: src/Admin/AiSettingsPage.php
+msgid "OpenRouter model"
+msgstr "Модель OpenRouter"
+
+#: src/Admin/AiSettingsPage.php
+msgid "per 1M tokens"
+msgstr "за 1 млн токенов"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Filter models…"
+msgstr "Фильтр моделей…"
+
+#: src/Admin/CloudSection.php
+msgid "OpenRouter (own API key)"
+msgstr "OpenRouter (свой API-ключ)"
+
+#: src/Admin/StringTranslationPage.php
+msgctxt "mid-sentence"
+msgid "OpenRouter key"
+msgstr "ключ OpenRouter"
+
+#: src/Admin/StringTranslationPage.php
+msgctxt "mid-sentence"
+msgid "OpenRouter model"
+msgstr "модель OpenRouter"
+
+#: src/Translation/ModelCatalog.php
+msgid "Free, but with strict rate limits and lower reliability"
+msgstr "Бесплатно, но с жёсткими лимитами запросов и меньшей надёжностью"
+
+#: src/Translation/ModelCatalog.php
+msgid "Cheap"
+msgstr "Недорого"
+
+#: src/Translation/ModelCatalog.php
+msgid "Medium price"
+msgstr "Средняя цена"
+
+#: src/Translation/ModelCatalog.php
+msgid "Expensive"
+msgstr "Дорого"
+
+#: src/Rest/AiModelsController.php
+msgid "Your provider account has no money left. Top up the balance (openrouter.ai/credits) and try again."
+msgstr "На счёте у провайдера закончились деньги. Пополните баланс (openrouter.ai/credits) и повторите."
+
+#: src/Rest/AiModelsController.php
+msgid "The API address answered, but not like an AI provider. Check the API address."
+msgstr "По адресу API ответил не ИИ-провайдер. Проверьте адрес API."
+
+#: src/Admin/AiSettingsPage.php
+msgid "environment"
+msgstr "переменных окружения"
+
+#: src/Admin/AiSettingsPage.php
+msgid "built-in default"
+msgstr "встроенного значения"
+
+#. translators: 1: model id, 2: where it comes from (environment or built-in default)
+#: src/Admin/AiSettingsPage.php
+msgid "Default: %1$s (from %2$s)"
+msgstr "По умолчанию: %1$s (из %2$s)"
+
+#: src/Rest/AiModelsController.php
+msgid "Paste the key and save, or click Refresh list to load current models and prices."
+msgstr "Вставьте ключ и сохраните или нажмите «Обновить список», чтобы загрузить актуальные модели и цены."
+
+#: src/Translation/ProviderErrorHint.php
+msgid "Open \"Multilingual → AI translation\", choose the provider and enter the key (or connect LingoCanvas Cloud), then try again."
+msgstr "Откройте «Мультиязычность → Перевод с ИИ», выберите провайдера и введите ключ (или подключите LingoCanvas Cloud), затем повторите."
+
+#: src/Translation/ProviderErrorHint.php
+msgid "The LingoCanvas Cloud quota is used up. Top up or change the plan in \"Multilingual → AI translation\"."
+msgstr "Квота LingoCanvas Cloud исчерпана. Пополните её или смените тариф в разделе «Мультиязычность → Перевод с ИИ»."
+
+#: src/Translation/ProviderErrorHint.php
+msgid "The LingoCanvas Cloud connection was rejected. Reconnect the site in \"Multilingual → AI translation\"."
+msgstr "Подключение к LingoCanvas Cloud отклонено. Подключите сайт заново в разделе «Мультиязычность → Перевод с ИИ»."

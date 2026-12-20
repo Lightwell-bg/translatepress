@@ -12,6 +12,7 @@ namespace LingoCanvas;
 // Guard placed before the long import list so direct-access scanners see it near the top.
 defined( 'ABSPATH' ) || exit;
 
+use LingoCanvas\Admin\AiSettingsPage;
 use LingoCanvas\Admin\CloudActions;
 use LingoCanvas\Admin\CloudSection;
 use LingoCanvas\Admin\CloudStatus;
@@ -45,7 +46,7 @@ use LingoCanvas\Rendering\Translator;
 use LingoCanvas\Rest\BlocksController;
 use LingoCanvas\Rest\CloudController;
 use LingoCanvas\Rest\EditorPagesController;
-use LingoCanvas\Rest\OpenAiModelsController;
+use LingoCanvas\Rest\AiModelsController;
 use LingoCanvas\Rest\PostTranslationController;
 use LingoCanvas\Rest\PostVisibilityController;
 use LingoCanvas\Rest\TranslationsController;
@@ -401,8 +402,15 @@ final class Plugin {
 			static fn( Container $c ): SettingsPage => new SettingsPage(
 				$c->get( Settings::class ),
 				$c->get( LanguagePacks::class ),
+				$c->get( PostLanguageVisibility::class )
+			)
+		);
+
+		$c->set(
+			AiSettingsPage::class,
+			static fn( Container $c ): AiSettingsPage => new AiSettingsPage(
+				$c->get( Settings::class ),
 				$c->get( ProviderFactory::class ),
-				$c->get( PostLanguageVisibility::class ),
 				$c->get( CloudSection::class )
 			)
 		);
@@ -498,8 +506,8 @@ final class Plugin {
 		);
 
 		$c->set(
-			OpenAiModelsController::class,
-			static fn( Container $c ): OpenAiModelsController => new OpenAiModelsController(
+			AiModelsController::class,
+			static fn( Container $c ): AiModelsController => new AiModelsController(
 				$c->get( ProviderFactory::class )
 			)
 		);
@@ -583,7 +591,7 @@ final class Plugin {
 			BlocksController::class,
 			PostTranslationController::class,
 			EditorPagesController::class,
-			OpenAiModelsController::class,
+			AiModelsController::class,
 			CloudController::class,
 			PostVisibilityController::class,
 			// Ссылка «Перевести страницу» живёт в админ-баре на фронтенде.
@@ -597,6 +605,8 @@ final class Plugin {
 		if ( is_admin() ) {
 			// Админские сервисы не нужны фронтенду: не создаём их лишний раз.
 			$services[] = SettingsPage::class;
+			// Registered right after SettingsPage so its submenu item follows "Languages".
+			$services[] = AiSettingsPage::class;
 			$services[] = CloudSection::class;
 			$services[] = HelpTabs::class;
 			$services[] = EditorPostLinks::class;

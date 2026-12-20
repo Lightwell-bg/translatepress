@@ -58,6 +58,18 @@ final class ProviderFactory {
 	/** Константа wp-config.php с адресом API. */
 	public const CONST_BASE_URL = 'LINGOCANVAS_OPENAI_BASE_URL';
 
+	/** wp-config.php constant with the DeepSeek key. */
+	public const CONST_DEEPSEEK_API_KEY = 'LINGOCANVAS_DEEPSEEK_API_KEY';
+
+	/** wp-config.php constant with the DeepSeek model. */
+	public const CONST_DEEPSEEK_MODEL = 'LINGOCANVAS_DEEPSEEK_MODEL';
+
+	/** wp-config.php constant with the OpenRouter key. */
+	public const CONST_OPENROUTER_API_KEY = 'LINGOCANVAS_OPENROUTER_API_KEY';
+
+	/** wp-config.php constant with the OpenRouter model. */
+	public const CONST_OPENROUTER_MODEL = 'LINGOCANVAS_OPENROUTER_MODEL';
+
 	/** Поле «токен Cloud» — сайт не подключён к LingoCanvas Cloud. */
 	public const FIELD_CLOUD_TOKEN = 'cloud_token';
 
@@ -138,20 +150,93 @@ final class ProviderFactory {
 	 * только ключ, молча потерялась бы модель из файла.
 	 */
 	public function apiKey(): string {
-		return $this->resolve( self::CONST_API_KEY, $this->settings->openAiApiKey(), 'OPENAI_API_KEY' );
+		return $this->apiKeyFor( $this->activeOwnKeyProvider() );
 	}
 
 	/**
 	 * Идентификатор модели: константа, затем настройки в БД, затем окружение.
 	 */
 	public function model(): string {
-		return $this->resolve( self::CONST_MODEL, $this->settings->openAiModel(), 'OPENAI_MODEL' );
+		return $this->modelFor( $this->activeOwnKeyProvider() );
 	}
 
 	/**
 	 * Адрес API: константа, затем настройки в БД, затем окружение, затем значение по умолчанию.
 	 */
 	public function baseUrl(): string {
+		return $this->baseUrlFor( $this->activeOwnKeyProvider() );
+	}
+
+	/**
+	 * The own-key provider that is active: DeepSeek when selected, otherwise OpenAI.
+	 */
+	public function activeOwnKeyProvider(): string {
+		$selected = $this->settings->provider();
+
+		return in_array( $selected, array( Settings::PROVIDER_DEEPSEEK, Settings::PROVIDER_OPENROUTER ), true ) ? $selected : Settings::PROVIDER_OPENAI;
+	}
+
+	/**
+	 * API key of the given own-key provider: constant, then database, then environment.
+	 *
+	 * @param string $provider Settings::PROVIDER_OPENAI or Settings::PROVIDER_DEEPSEEK.
+	 */
+	public function apiKeyFor( string $provider ): string {
+		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
+			return $this->resolve( self::CONST_DEEPSEEK_API_KEY, $this->settings->deepSeekApiKey(), 'DEEPSEEK_API_KEY' );
+		}
+
+		if ( Settings::PROVIDER_OPENROUTER === $provider ) {
+			return $this->resolve( self::CONST_OPENROUTER_API_KEY, $this->settings->openRouterApiKey(), 'OPENROUTER_API_KEY' );
+		}
+
+		return $this->resolve( self::CONST_API_KEY, $this->settings->openAiApiKey(), 'OPENAI_API_KEY' );
+	}
+
+	/**
+	 * Model of the given own-key provider (DeepSeek falls back to its default model).
+	 *
+	 * @param string $provider Settings::PROVIDER_OPENAI or Settings::PROVIDER_DEEPSEEK.
+	 */
+	public function modelFor( string $provider ): string {
+		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
+			$model = $this->resolve( self::CONST_DEEPSEEK_MODEL, $this->settings->deepSeekModel(), 'DEEPSEEK_MODEL' );
+
+			return '' !== $model ? $model : Settings::DEFAULT_DEEPSEEK_MODEL;
+		}
+
+		if ( Settings::PROVIDER_OPENROUTER === $provider ) {
+			$model = $this->resolve( self::CONST_OPENROUTER_MODEL, $this->settings->openRouterModel(), 'OPENROUTER_MODEL' );
+
+			return '' !== $model ? $model : Settings::DEFAULT_OPENROUTER_MODEL;
+		}
+
+		return $this->resolve( self::CONST_MODEL, $this->settings->openAiModel(), 'OPENAI_MODEL' );
+	}
+
+	/**
+	 * Whether the key of the given provider is fixed by a wp-config.php constant.
+	 *
+	 * @param string $provider Settings::PROVIDER_OPENAI or Settings::PROVIDER_DEEPSEEK.
+	 */
+	public function isKeyOverriddenByConstant( string $provider ): bool {
+		return $this->isOverriddenByConstant( self::keyConstantFor( $provider ) );
+	}
+
+	/**
+	 * API address of the given own-key provider.
+	 *
+	 * @param string $provider Settings::PROVIDER_OPENAI or Settings::PROVIDER_DEEPSEEK.
+	 */
+	public function baseUrlFor( string $provider ): string {
+		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
+			return Settings::DEFAULT_DEEPSEEK_BASE_URL;
+		}
+
+		if ( Settings::PROVIDER_OPENROUTER === $provider ) {
+			return Settings::DEFAULT_OPENROUTER_BASE_URL;
+		}
+
 		$constant = $this->constant( self::CONST_BASE_URL );
 
 		if ( null !== $constant ) {
@@ -184,15 +269,51 @@ final class ProviderFactory {
 	 * Откуда взят ключ: одна из констант SOURCE_*. Сам ключ не возвращается.
 	 */
 	public function apiKeySource(): string {
-		if ( null !== $this->constant( self::CONST_API_KEY ) ) {
+		return $this->apiKeySourceFor( $this->activeOwnKeyProvider() );
+	}
+
+	/**
+	 * wp-config.php constant with the key of the given provider.
+	 *
+	 * @param string $provider Settings::PROVIDER_OPENAI, PROVIDER_DEEPSEEK or PROVIDER_OPENROUTER.
+	 */
+	public static function keyConstantFor( string $provider ): string {
+		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
+			return self::CONST_DEEPSEEK_API_KEY;
+		}
+
+		return Settings::PROVIDER_OPENROUTER === $provider ? self::CONST_OPENROUTER_API_KEY : self::CONST_API_KEY;
+	}
+
+	/**
+	 * Key of the given provider as stored in the database (without constants and environment).
+	 *
+	 * @param string $provider Provider id.
+	 */
+	public function storedKeyFor( string $provider ): string {
+		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
+			return $this->settings->deepSeekApiKey();
+		}
+
+		return Settings::PROVIDER_OPENROUTER === $provider ? $this->settings->openRouterApiKey() : $this->settings->openAiApiKey();
+	}
+
+	/**
+	 * Where the key of the given provider comes from: one of SOURCE_*. The key itself is never returned.
+	 *
+	 * @param string $provider Settings::PROVIDER_OPENAI or Settings::PROVIDER_DEEPSEEK.
+	 */
+	public function apiKeySourceFor( string $provider ): string {
+		if ( null !== $this->constant( self::keyConstantFor( $provider ) ) ) {
 			return self::SOURCE_CONSTANT;
 		}
 
-		if ( '' !== trim( $this->settings->openAiApiKey() ) ) {
+		if ( '' !== trim( $this->storedKeyFor( $provider ) ) ) {
 			return self::SOURCE_DATABASE;
 		}
 
-		$source = Env::sourceOf( 'OPENAI_API_KEY' );
+		$envName = Settings::PROVIDER_DEEPSEEK === $provider ? 'DEEPSEEK_API_KEY' : ( Settings::PROVIDER_OPENROUTER === $provider ? 'OPENROUTER_API_KEY' : 'OPENAI_API_KEY' );
+		$source  = Env::sourceOf( $envName );
 
 		if ( null === $source ) {
 			return self::SOURCE_NONE;
@@ -258,26 +379,26 @@ final class ProviderFactory {
 	 */
 	public static function unavailableMessage( array $missing ): string {
 		if ( in_array( self::FIELD_CLOUD_TOKEN, $missing, true ) ) {
-			return __( 'LingoCanvas Cloud is not connected: connect this site in the plugin settings.', 'lingocanvas' );
+			return __( 'LingoCanvas Cloud is not connected: connect this site in the AI translation settings.', 'lingocanvas' );
 		}
 
 		if ( in_array( self::FIELD_CLOUD_CONSENT, $missing, true ) ) {
-			return __( 'LingoCanvas Cloud is not enabled: confirm sending texts to the service in the plugin settings.', 'lingocanvas' );
+			return __( 'LingoCanvas Cloud is not enabled: confirm sending texts to the service in the AI translation settings.', 'lingocanvas' );
 		}
 
 		$noKey   =in_array( self::FIELD_KEY, $missing, true );
 		$noModel = in_array( self::FIELD_MODEL, $missing, true );
 
 		if ( $noKey && $noModel ) {
-			$what = __( 'enter the key and the model in the plugin settings', 'lingocanvas' );
+			$what = __( 'enter the key and the model in the AI translation settings', 'lingocanvas' );
 		} elseif ( $noModel ) {
-			$what = __( 'enter the model in the plugin settings', 'lingocanvas' );
+			$what = __( 'enter the model in the AI translation settings', 'lingocanvas' );
 		} else {
-			$what = __( 'enter the key in the plugin settings', 'lingocanvas' );
+			$what = __( 'enter the key in the AI translation settings', 'lingocanvas' );
 		}
 
 		return sprintf(
-			/* translators: %s: what to configure, e.g. "enter the key in the plugin settings" */
+			/* translators: %s: what to configure, e.g. "enter the key in the AI translation settings" */
 			__( 'AI translation is not set up: %s.', 'lingocanvas' ),
 			$what
 		);
@@ -300,7 +421,17 @@ final class ProviderFactory {
 				: new ManualProvider();
 		} else {
 			$provider = $this->isReady()
-				? new OpenAiProvider( $this->apiKey(), $this->model(), rtrim( $this->baseUrl(), '/' ) )
+				? new OpenAiProvider(
+					$this->apiKey(),
+					$this->model(),
+					rtrim( $this->baseUrl(), '/' ),
+					Settings::PROVIDER_OPENROUTER === $this->activeOwnKeyProvider()
+						? array(
+							'HTTP-Referer' => home_url(),
+							'X-Title'      => 'LingoCanvas',
+						)
+						: array()
+				)
 				: new ManualProvider();
 		}
 

@@ -738,15 +738,28 @@ final class StringTranslationPage implements Hookable {
 			return;
 		}
 
+		$active = $this->providers->activeOwnKeyProvider();
+
+		if ( Settings::PROVIDER_DEEPSEEK === $active ) {
+			$keyName   = _x( 'DeepSeek key', 'mid-sentence', 'lingocanvas' );
+			$modelName = _x( 'DeepSeek model', 'mid-sentence', 'lingocanvas' );
+		} elseif ( Settings::PROVIDER_OPENROUTER === $active ) {
+			$keyName   = _x( 'OpenRouter key', 'mid-sentence', 'lingocanvas' );
+			$modelName = _x( 'OpenRouter model', 'mid-sentence', 'lingocanvas' );
+		} else {
+			$keyName   = _x( 'OpenAI key', 'mid-sentence', 'lingocanvas' );
+			$modelName = _x( 'OpenAI model', 'mid-sentence', 'lingocanvas' );
+		}
+
 		$names = array(
-			ProviderFactory::FIELD_KEY   => _x( 'OpenAI key', 'mid-sentence', 'lingocanvas' ),
-			ProviderFactory::FIELD_MODEL => _x( 'OpenAI model', 'mid-sentence', 'lingocanvas' ),
+			ProviderFactory::FIELD_KEY   => $keyName,
+			ProviderFactory::FIELD_MODEL => $modelName,
 			ProviderFactory::FIELD_CLOUD_TOKEN   => _x( 'connection to LingoCanvas Cloud', 'mid-sentence', 'lingocanvas' ),
 			ProviderFactory::FIELD_CLOUD_CONSENT => _x( 'consent to send texts to LingoCanvas Cloud', 'mid-sentence', 'lingocanvas' ),
 		);
 
 		$cloudMissing = array() !== array_intersect( $missing, array( ProviderFactory::FIELD_CLOUD_TOKEN, ProviderFactory::FIELD_CLOUD_CONSENT ) );
-		$settingsUrl  = admin_url( 'admin.php?page=' . SettingsPage::MENU_SLUG ) . ( $cloudMissing ? '#' . CloudSection::ANCHOR : '' );
+		$settingsUrl  = admin_url( 'admin.php?page=' . AiSettingsPage::MENU_SLUG ) . ( $cloudMissing ? '#' . CloudSection::ANCHOR : '' );
 
 		$labels = array();
 
@@ -761,7 +774,7 @@ final class StringTranslationPage implements Hookable {
 					/* translators: 1: comma-separated list of missing fields, 2: link to the settings page */
 					__( 'The “Translate with AI” button is not available: missing — %1$s. Fill it in on the %2$s page.', 'lingocanvas' ),
 					'<strong>' . esc_html( implode( ', ', $labels ) ) . '</strong>',
-					'<a href="' . esc_url( $settingsUrl ) . '">' . esc_html__( 'Multilingual → Languages', 'lingocanvas' ) . '</a>'
+					'<a href="' . esc_url( $settingsUrl ) . '">' . esc_html__( 'Multilingual → AI translation', 'lingocanvas' ) . '</a>'
 				),
 				array(
 					'a'      => array( 'href' => array() ),

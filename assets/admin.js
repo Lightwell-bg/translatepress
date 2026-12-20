@@ -48,6 +48,46 @@
 	}
 
 	/**
+	 * Shows an AI error as a WP inline notice (bold message + hint) under the input of the row,
+	 * or removes it when the message is empty. Text goes through textContent only.
+	 *
+	 * @param {HTMLElement} input Translation field of the row.
+	 * @param {string}      text  Error message, empty to remove the notice.
+	 * @param {string}      hint  What to do, may be empty.
+	 */
+	function showRowError( input, text, hint ) {
+		var parent = input.parentNode;
+		var old = parent ? parent.querySelector( '.wp-mlp-row-error' ) : null;
+
+		if ( old ) {
+			parent.removeChild( old );
+		}
+
+		if ( ! text || ! parent ) {
+			return;
+		}
+
+		var box = document.createElement( 'div' );
+		var title = document.createElement( 'p' );
+		var strong = document.createElement( 'strong' );
+
+		box.className = 'notice notice-error inline wp-mlp-row-error';
+		box.setAttribute( 'role', 'alert' );
+		strong.textContent = text;
+		title.appendChild( strong );
+		box.appendChild( title );
+
+		if ( hint ) {
+			var hintLine = document.createElement( 'p' );
+
+			hintLine.textContent = hint;
+			box.appendChild( hintLine );
+		}
+
+		parent.appendChild( box );
+	}
+
+	/**
 	 * Отправляет перевод на сервер.
 	 *
 	 * @param {HTMLButtonElement} button Нажатая кнопка.
@@ -156,6 +196,7 @@
 		var locale = input.getAttribute( 'data-locale' );
 
 		button.disabled = true;
+		showRowError( input, '', '' );
 		setStatus( row, settings.i18n.translating, 'saving' );
 
 		fetch( settings.root + encodeURIComponent( sourceId ) + '/' + encodeURIComponent( locale ) + '/suggest', {
@@ -166,7 +207,11 @@
 			.then( function ( response ) {
 				if ( ! response.ok ) {
 					return response.json().then( function ( data ) {
-						throw new Error( data.message || 'HTTP ' + response.status );
+						var error = new Error( data.message || 'HTTP ' + response.status );
+
+						error.hint = data && data.data && data.data.error_hint ? String( data.data.error_hint ) : '';
+
+						throw error;
 					} );
 				}
 
@@ -178,7 +223,8 @@
 				input.focus();
 			} )
 			.catch( function ( error ) {
-				setStatus( row, error.message || settings.i18n.aiFailed, 'failed' );
+				setStatus( row, settings.i18n.aiFailed || 'Error', 'failed' );
+				showRowError( input, error.message || settings.i18n.aiFailed || 'Error', error.hint || '' );
 			} )
 			.finally( function () {
 				button.disabled = false;

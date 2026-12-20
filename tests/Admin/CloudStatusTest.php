@@ -9,9 +9,8 @@ declare(strict_types=1);
 
 namespace LingoCanvas\Tests\Admin;
 
+use LingoCanvas\Admin\AiSettingsPage;
 use LingoCanvas\Admin\CloudStatus;
-use LingoCanvas\Admin\SettingsPage;
-use LingoCanvas\I18n\LanguagePacks;
 use LingoCanvas\Settings\Settings;
 use LingoCanvas\Tests\Doubles\CloudHttp;
 use LingoCanvas\Translation\CloudException;
@@ -195,7 +194,7 @@ final class CloudStatusTest extends TestCase {
 
 	public function testPostedInputPassesProviderAndConsentFields(): void {
 		$settings = new Settings();
-		$page     = new SettingsPage( $settings, new LanguagePacks(), new ProviderFactory( $settings, static fn( string $name ): ?string => null ) );
+		$page     = new AiSettingsPage( $settings, new ProviderFactory( $settings, static fn( string $name ): ?string => null ) );
 
 		$_POST = array( 'provider' => 'cloud', 'cloud_consent' => '1', 'cloud_token' => 'must-not-pass', 'evil' => 'x' );
 

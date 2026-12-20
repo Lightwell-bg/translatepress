@@ -27,6 +27,10 @@ final class CloudStringsTranslatedTest extends TestCase {
 			'src/Admin/CloudActions.php',
 			'src/Admin/CloudSection.php',
 			'src/Admin/CloudStatus.php',
+			'src/Admin/AiSettingsPage.php',
+			'src/Rest/AiModelsController.php',
+			'src/Translation/ProviderErrorHint.php',
+			'src/Translation/ModelCatalog.php',
 			'src/Rest/TranslationsController.php',
 			'src/Rest/PostTranslationController.php',
 		);

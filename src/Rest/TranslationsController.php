@@ -24,6 +24,7 @@ use LingoCanvas\Support\Hash;
 use LingoCanvas\Support\Hookable;
 use LingoCanvas\Support\Locale;
 use LingoCanvas\Support\UrlGuard;
+use LingoCanvas\Translation\ProviderErrorHint;
 use LingoCanvas\Translation\ProviderErrorInterface;
 use LingoCanvas\Translation\ProviderFactory;
 use LingoCanvas\Translation\ProviderInterface;
@@ -258,8 +259,8 @@ final class TranslationsController implements Hookable {
 				'lingocanvas_provider_unavailable',
 				null !== $this->providers
 					? ProviderFactory::unavailableMessage( $this->providers->missing() )
-					: __( 'AI translation is not set up: enter the key in the plugin settings.', 'lingocanvas' ),
-				array( 'status' => 400 )
+					: __( 'AI translation is not set up: enter the key in the AI translation settings.', 'lingocanvas' ),
+				ProviderErrorHint::errorData( 400, ProviderErrorHint::notConfigured() )
 			);
 		}
 
@@ -305,7 +306,10 @@ final class TranslationsController implements Hookable {
 				null !== $detail
 					? sprintf( /* translators: %s: reason returned by the provider. */ __( 'Could not get a translation from the AI provider: %s', 'lingocanvas' ), $detail )
 					: __( 'Could not get a translation from the AI provider.', 'lingocanvas' ),
-				array( 'status' => 502 )
+				ProviderErrorHint::errorData(
+					502,
+					ProviderErrorHint::forProvider( $this->provider, null !== $this->providers ? $this->providers->activeOwnKeyProvider() : '' )
+				)
 			);
 		}
 

@@ -41,7 +41,7 @@ final class CloudSection implements Hookable {
 	/** Префикс transient с сообщением после действия (на пользователя). */
 	public const NOTICE_PREFIX = 'lingocanvas_cloud_notice_';
 
-	/** Якорь раздела на странице настроек. */
+	/** Якорь раздела на странице «AI translation». */
 	public const ANCHOR = 'lingocanvas-cloud';
 
 	/** Условия и политика конфиденциальности сервиса. */
@@ -80,7 +80,7 @@ final class CloudSection implements Hookable {
 	 * @param mixed $hook Идентификатор текущего экрана.
 	 */
 	public function enqueue( $hook ): void {
-		if ( ! is_string( $hook ) || ! str_contains( $hook, SettingsPage::MENU_SLUG ) ) {
+		if ( ! is_string( $hook ) || ! str_contains( $hook, AiSettingsPage::MENU_SLUG ) ) {
 			return;
 		}
 
@@ -138,8 +138,10 @@ final class CloudSection implements Hookable {
 		);
 
 		return '<fieldset><legend class="screen-reader-text"><span>' . esc_html__( 'AI translation provider', 'lingocanvas' ) . '</span></legend>'
-			. $radio( Settings::PROVIDER_OPENAI, __( 'Own API key (OpenAI-compatible)', 'lingocanvas' ) )
-			. $radio( Settings::PROVIDER_CLOUD, __( 'LingoCanvas Cloud (paid service by CenterAI)', 'lingocanvas' ) )
+			. $radio( Settings::PROVIDER_OPENAI, __( 'OpenAI (own API key)', 'lingocanvas' ) )
+			. $radio( Settings::PROVIDER_DEEPSEEK, __( 'DeepSeek (own API key) — works from Russia', 'lingocanvas' ) )
+			. $radio( Settings::PROVIDER_OPENROUTER, __( 'OpenRouter (own API key)', 'lingocanvas' ) )
+			. $radio( Settings::PROVIDER_CLOUD, __( 'LingoCanvas Cloud', 'lingocanvas' ) )
 			. '</fieldset>';
 	}
 
@@ -567,7 +569,7 @@ final class CloudSection implements Hookable {
 			2 * MINUTE_IN_SECONDS
 		);
 
-		wp_safe_redirect( add_query_arg( array( 'page' => SettingsPage::MENU_SLUG ), admin_url( 'admin.php' ) ) . '#' . self::ANCHOR );
+		wp_safe_redirect( add_query_arg( array( 'page' => AiSettingsPage::MENU_SLUG ), admin_url( 'admin.php' ) ) . '#' . self::ANCHOR );
 		exit;
 	}
 }

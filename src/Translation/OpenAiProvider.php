@@ -62,11 +62,13 @@ final class OpenAiProvider implements ProviderInterface, ProviderErrorInterface 
 	 * @param string $apiKey  Ключ из OPENAI_API_KEY. Пустая строка — провайдер выключен.
 	 * @param string $model   Идентификатор модели из OPENAI_MODEL.
 	 * @param string $baseUrl Адрес API из OPENAI_BASE_URL, без хвостового слеша.
+	 * @param array<string, string> $extraHeaders Additional request headers (OpenRouter attribution).
 	 */
 	public function __construct(
 		private readonly string $apiKey,
 		private readonly string $model,
-		private readonly string $baseUrl
+		private readonly string $baseUrl,
+		private readonly array $extraHeaders = array()
 	) {
 	}
 
@@ -200,10 +202,13 @@ final class OpenAiProvider implements ProviderInterface, ProviderErrorInterface 
 				$this->baseUrl . '/chat/completions',
 				array(
 					'timeout' => self::TIMEOUT_SECONDS,
-					'headers' => array(
-						'Authorization'   => 'Bearer ' . $this->apiKey,
-						'Content-Type'    => 'application/json',
-						'Idempotency-Key' => $idempotencyKey,
+					'headers' => array_merge(
+						$this->extraHeaders,
+						array(
+							'Authorization'   => 'Bearer ' . $this->apiKey,
+							'Content-Type'    => 'application/json',
+							'Idempotency-Key' => $idempotencyKey,
+						)
 					),
 					'body'    => wp_json_encode( $payload ),
 				)
