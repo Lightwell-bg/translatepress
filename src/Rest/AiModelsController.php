@@ -109,6 +109,23 @@ final class AiModelsController implements Hookable {
 			)
 		);
 
+		register_rest_route(
+			self::NAMESPACE,
+			'/ai/key',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'key' ),
+				'permission_callback' => array( $this, 'canManage' ),
+				'args'                => array(
+					'provider' => array(
+						'required' => true,
+						'type'     => 'string',
+						'enum'     => self::PROVIDERS,
+					),
+				),
+			)
+		);
+
 		// Old route, kept as an alias for provider=openai.
 		register_rest_route(
 			self::NAMESPACE,
@@ -133,6 +150,44 @@ final class AiModelsController implements Hookable {
 	 */
 	public function canManage(): bool {
 		return current_user_can( self::CAPABILITY );
+	}
+
+	/**
+	 * "Show key" on the settings page: returns the key saved in the database, on an explicit click only.
+	 *
+	 * Keys from wp-config.php constants or the environment are never revealed. The
+	 * response is never cached, the key is not logged and not stored anywhere else.
+	 *
+	 * @param WP_REST_Request $request Request with `provider`.
+	 */
+	public function key( WP_REST_Request $request ): WP_REST_Response {
+		$provider = strtolower( trim( (string) $request->get_param( 'provider' ) ) );
+		$key      = '';
+		$note     = '';
+
+		if ( ! in_array( $provider, self::PROVIDERS, true ) ) {
+			$note = __( 'Unknown provider.', 'lingocanvas' );
+		} else {
+			$source = $this->providers->apiKeySourceFor( $provider );
+
+			if ( ProviderFactory::SOURCE_DATABASE === $source ) {
+				$key = $this->providers->storedKeyFor( $provider );
+			} elseif ( ProviderFactory::SOURCE_NONE === $source ) {
+				$note = __( 'No key saved.', 'lingocanvas' );
+			} else {
+				$note = __( 'The key is set in wp-config.php or the server environment and is not shown here.', 'lingocanvas' );
+			}
+		}
+
+		$response = new WP_REST_Response(
+			array(
+				'key'  => $key,
+				'note' => $note,
+			)
+		);
+		$response->header( 'Cache-Control', 'no-store, private' );
+
+		return $response;
 	}
 
 	/**

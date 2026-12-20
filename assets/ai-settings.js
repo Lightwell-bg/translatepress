@@ -38,6 +38,21 @@
 			return;
 		}
 
+		// Accent colour of the page (Save button) and the selected-card fallback for browsers without :has().
+		var page = document.querySelector( '.lingocanvas-ai' );
+
+		if ( page ) {
+			page.className = page.className.replace( /\bmlp-accent-\S+/g, '' ).replace( /\s+$/, '' ) + ' mlp-accent-' + current;
+		}
+
+		Array.prototype.forEach.call( radios, function ( radio ) {
+			var card = radio.closest ? radio.closest( '.mlp-card' ) : null;
+
+			if ( card ) {
+				card.classList.toggle( 'is-selected', radio.checked );
+			}
+		} );
+
 		Array.prototype.forEach.call( blocks, function ( block ) {
 			var providers = ( block.getAttribute( 'data-provider-block' ) || '' ).split( /\s+/ );
 
@@ -62,6 +77,140 @@
 	}
 
 	var i18n = cfg.i18n || {};
+
+	/*
+	 * "Show key" buttons. The saved key is never in the page. With a typed value the button only
+	 * toggles masking of the field. With an empty field the saved key is requested from the REST
+	 * route (database keys only) and shown in a separate read-only, unnamed element, never in the
+	 * submitted input: a stale tab must not be able to save a rotated or deleted key back.
+	 */
+	Array.prototype.forEach.call( document.querySelectorAll( '.mlp-key-toggle[data-target]' ), function ( button ) {
+		var input = document.getElementById( button.getAttribute( 'data-target' ) );
+		var note = button.parentNode.querySelector( '.mlp-key-note' );
+		var icon = button.querySelector( '.dashicons' );
+		var label = button.querySelector( '.screen-reader-text' );
+		var reveal = null;
+		var copy = null;
+
+		if ( ! input ) {
+			return;
+		}
+
+		/**
+		 * Hides the separate key element, if any.
+		 */
+		function hideReveal() {
+			if ( reveal ) {
+				reveal.hidden = true;
+				reveal.textContent = '';
+			}
+
+			if ( copy ) {
+				copy.hidden = true;
+			}
+		}
+
+		/**
+		 * Shows the fetched key in a read-only element next to the field (textContent only).
+		 *
+		 * @param {string} key Saved key.
+		 */
+		function showReveal( key ) {
+			if ( ! reveal ) {
+				reveal = document.createElement( 'code' );
+				reveal.className = 'mlp-key-reveal';
+				copy = document.createElement( 'button' );
+				copy.type = 'button';
+				copy.className = 'button mlp-key-copy';
+				copy.textContent = i18n.copyKey || 'Copy';
+				copy.addEventListener( 'click', function () {
+					if ( window.navigator && window.navigator.clipboard && reveal ) {
+						window.navigator.clipboard.writeText( reveal.textContent ).then( function () {
+							setNote( i18n.copied || 'Copied' );
+						}, function () {
+							setNote( i18n.keyError || 'Error' );
+						} );
+					}
+				} );
+				button.parentNode.insertBefore( reveal, note || null );
+				button.parentNode.insertBefore( copy, note || null );
+			}
+
+			reveal.textContent = key;
+			reveal.hidden = false;
+			copy.hidden = false;
+		}
+
+		function setNote( text ) {
+			if ( note ) {
+				note.textContent = text || '';
+			}
+		}
+
+		function setShown( shown ) {
+			input.classList.toggle( 'mlp-secret', ! shown );
+			button.setAttribute( 'aria-pressed', shown ? 'true' : 'false' );
+
+			if ( icon ) {
+				icon.className = 'dashicons ' + ( shown ? 'dashicons-hidden' : 'dashicons-visibility' );
+			}
+
+			if ( label ) {
+				label.textContent = shown ? ( i18n.hideKey || 'Hide key' ) : ( i18n.showKey || 'Show key' );
+			}
+		}
+
+		button.addEventListener( 'click', function () {
+			var shown = 'true' === button.getAttribute( 'aria-pressed' );
+
+			if ( shown ) {
+				setShown( false );
+				hideReveal();
+				setNote( '' );
+
+				return;
+			}
+
+			setNote( '' );
+
+			if ( '' !== input.value || ! cfg.keyUrl ) {
+				setShown( true );
+
+				return;
+			}
+
+			button.disabled = true;
+
+			window.fetch( cfg.keyUrl + ( -1 === cfg.keyUrl.indexOf( '?' ) ? '?' : '&' ) + 'provider=' + encodeURIComponent( button.getAttribute( 'data-provider' ) ), {
+				credentials: 'same-origin',
+				cache: 'no-store',
+				headers: { 'X-WP-Nonce': cfg.nonce }
+			} ).then( function ( response ) {
+				return response.json().then( function ( data ) {
+					return { ok: response.ok, data: data };
+				} );
+			} ).then( function ( result ) {
+				button.disabled = false;
+
+				if ( ! result.ok || ! result.data ) {
+					setNote( i18n.keyError || 'Error' );
+
+					return;
+				}
+
+				// Never written into the submitted input.
+				if ( 'string' === typeof result.data.key && '' !== result.data.key ) {
+					showReveal( result.data.key );
+				}
+
+				setNote( 'string' === typeof result.data.note ? result.data.note : '' );
+				setShown( true );
+			} ).catch( function () {
+				button.disabled = false;
+				setNote( i18n.keyError || 'Error' );
+			} );
+		} );
+	} );
 	var CUSTOM = '__custom__';
 	var PRICE = { 1: '$', 2: '$$', 3: '$$$' };
 
@@ -103,7 +252,17 @@
 		select.className = 'mlp-model-select';
 		refresh.type = 'button';
 		refresh.className = 'button mlp-model-refresh';
-		refresh.textContent = i18n.refresh || 'Refresh list';
+		var refreshIcon = document.createElement( 'span' );
+		var refreshText = document.createElement( 'span' );
+		var info = document.createElement( 'div' );
+
+		refreshIcon.className = 'dashicons dashicons-update';
+		refreshIcon.setAttribute( 'aria-hidden', 'true' );
+		refreshText.textContent = i18n.refresh || 'Refresh list';
+		refresh.appendChild( refreshIcon );
+		refresh.appendChild( refreshText );
+		info.className = 'mlp-model-info';
+		info.hidden = true;
 		status.className = 'mlp-model-status';
 		status.setAttribute( 'role', 'status' );
 		status.setAttribute( 'aria-live', 'polite' );
@@ -123,6 +282,7 @@
 			}
 
 			status.className = 'mlp-model-status' + ( kind && 'loading' !== kind ? ' notice notice-' + kind + ' inline' : '' );
+			refresh.classList.toggle( 'is-loading', 'loading' === kind );
 
 			if ( ! kind ) {
 				return;
@@ -209,6 +369,70 @@
 		}
 
 		/**
+		 * Appends a pill to the info line.
+		 *
+		 * @param {string} cls  Extra class.
+		 * @param {string} text Text (textContent).
+		 */
+		function addPill( cls, text ) {
+			var pill = document.createElement( 'span' );
+
+			pill.className = 'mlp-pill ' + cls;
+			pill.textContent = text;
+			info.appendChild( pill );
+		}
+
+		/**
+		 * Info line for the selected option: tier pill, recommended pill, real price and the note.
+		 */
+		function updateInfo() {
+			var model = null;
+
+			while ( info.firstChild ) {
+				info.removeChild( info.firstChild );
+			}
+
+			all.forEach( function ( item ) {
+				if ( item.id === select.value ) {
+					model = item;
+				}
+			} );
+
+			if ( ! model || CUSTOM === select.value ) {
+				info.hidden = true;
+
+				return;
+			}
+
+			info.hidden = false;
+			addPill( 'mlp-pill--' + ( PRICE[ model.tier ] ? model.tier : 0 ), PRICE[ model.tier ] || '?' );
+
+			if ( model.recommended ) {
+				addPill( 'mlp-pill--star', '\u2605 ' + ( i18n.pillRecommended || 'Recommended' ) );
+			}
+
+			if ( 'number' === typeof model.price_in ) {
+				var price = money( model.price_in );
+
+				if ( 'number' === typeof model.price_out ) {
+					price += ' / ' + money( model.price_out );
+				}
+
+				var priceText = document.createElement( 'span' );
+
+				priceText.textContent = price + ' ' + ( i18n.perMillion || 'per 1M tokens' );
+				info.appendChild( priceText );
+			}
+
+			if ( model.note ) {
+				var noteText = document.createElement( 'span' );
+
+				noteText.textContent = String( model.note );
+				info.appendChild( noteText );
+			}
+		}
+
+		/**
 		 * Fills the dropdown. Recommended models come first; the saved model is always
 		 * present and selected.
 		 *
@@ -272,6 +496,7 @@
 
 			select.value = current;
 			showInput( false );
+			updateInfo();
 		}
 
 		/**
@@ -340,6 +565,7 @@
 
 			input.value = select.value;
 			showInput( false );
+			updateInfo();
 		} );
 
 		refresh.addEventListener( 'click', function () {
@@ -362,6 +588,7 @@
 
 		wrap.insertBefore( select, input );
 		wrap.appendChild( refresh );
+		wrap.appendChild( info );
 		wrap.appendChild( status );
 		showInput( false );
 		fill( saved ? [ { id: saved, created: 0, tier: 0, note: '', recommended: false } ] : [] );

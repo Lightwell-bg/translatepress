@@ -33,6 +33,22 @@ final class Assets {
 	}
 
 	/**
+	 * Enqueues the shared admin look (tokens, panels, pills, banner) used by every LingoCanvas admin page.
+	 *
+	 * @return string Handle of the shared stylesheet, to list as a dependency.
+	 */
+	public static function enqueueAdminUi(): string {
+		wp_enqueue_style(
+			'lingocanvas-admin-ui',
+			self::url( 'assets/admin-ui.css' ),
+			array( 'dashicons' ),
+			self::version( 'assets/admin-ui.css' )
+		);
+
+		return 'lingocanvas-admin-ui';
+	}
+
+	/**
 	 * Версия для параметра `ver`.
 	 *
 	 * @param string $relativePath Путь относительно корня плагина.

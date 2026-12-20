@@ -1081,6 +1081,24 @@ if ( ! class_exists( 'WP_REST_Response' ) ) {
 		public function __construct( private $data = null, private int $status = 200 ) {
 		}
 
+		/** @var array<string, string> */
+		private array $headers = array();
+
+		/**
+		 * @param string $key   Header name.
+		 * @param string $value Header value.
+		 */
+		public function header( string $key, string $value ): void {
+			$this->headers[ $key ] = $value;
+		}
+
+		/**
+		 * @return array<string, string>
+		 */
+		public function get_headers(): array {
+			return $this->headers;
+		}
+
 		/**
 		 * @return mixed
 		 */

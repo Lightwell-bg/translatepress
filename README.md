@@ -386,11 +386,11 @@ OpenAI does not serve every country (including Russia), so the plugin can use De
 2. Top up the balance at <https://platform.deepseek.com/top_up> (without money on the account requests are rejected: the plugin then shows a red notice "no money left").
 3. WordPress admin → "Multilingual" → "AI translation". In "AI translation provider" choose **"DeepSeek (own API key) — works from Russia"**.
 4. Paste the key into the "DeepSeek key" field and click "Save". A line "The key is stored in the database … Ends with «…»" appears.
-5. In the "DeepSeek model" drop-down pick **`deepseek-chat`** (it is marked "★ recommended") and click "Save" again.
+5. In the "DeepSeek model" drop-down pick **`deepseek-flash`** (it is marked "★ recommended") and click "Save" again.
 
 The model drop-down is always current: the list is loaded live from the provider (cached for 12 hours, the "Refresh list" button reloads it). Next to each model: `$` cheap, `$$` medium, `$$$` expensive, plus a short note on quality; under the field there is a link to the provider's current prices. Without a saved key (or if the provider cannot be reached) a built-in list is shown in a yellow notice; real errors (key rejected, no money, country blocked, no network) are shown in a red notice with an explanation of what to do. "Other model…" lets you type an identifier by hand.
 
-Alternatively set the key in `wp-config.php`: `define( 'LINGOCANVAS_DEEPSEEK_API_KEY', 'sk-...' );` and optionally `define( 'LINGOCANVAS_DEEPSEEK_MODEL', 'deepseek-chat' );`; or in the environment / `.env`: `DEEPSEEK_API_KEY=` and `DEEPSEEK_MODEL=` (the same lookup order as for OpenAI, see below). The daily character limit is shared by both own-key providers.
+Alternatively set the key in `wp-config.php`: `define( 'LINGOCANVAS_DEEPSEEK_API_KEY', 'sk-...' );` and optionally `define( 'LINGOCANVAS_DEEPSEEK_MODEL', 'deepseek-flash' );`; or in the environment / `.env`: `DEEPSEEK_API_KEY=` and `DEEPSEEK_MODEL=` (the same lookup order as for OpenAI, see below). The daily character limit is shared by both own-key providers.
 
 ## Connecting OpenRouter (hundreds of models with one key)
 

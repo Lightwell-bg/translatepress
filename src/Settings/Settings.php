@@ -61,7 +61,7 @@ final class Settings {
 	/**
 	 * Default DeepSeek model.
 	 */
-	public const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
+	public const DEFAULT_DEEPSEEK_MODEL = 'deepseek-flash';
 
 	/**
 	 * Translation provider: OpenRouter (OpenAI-compatible gateway with an own key).
@@ -749,9 +749,66 @@ final class Settings {
 	 * @return array{settings: array<string, mixed>, errors: list<string>}
 	 */
 	public function sanitizeAi( array $input ): array {
+		$errors = array();
+		$fields = $this->sanitizeAiFields( $input, $errors );
+
 		return array(
-			'settings' => array_merge( $this->raw(), $this->sanitizeAiFields( $input ) ),
-			'errors'   => array(),
+			'settings' => array_merge( $this->raw(), $fields ),
+			'errors'   => $errors,
+		);
+	}
+
+	/**
+	 * Checks that a submitted key looks like a key of the provider.
+	 *
+	 * Browsers can autofill a saved password into the key field; such a value must
+	 * never replace a real key. OpenAI is checked strictly (sk-..., 20+ characters) only
+	 * for the official API address; a custom gateway can use any key format.
+	 *
+	 * @param string $provider     openai, deepseek or openrouter.
+	 * @param string $submitted    Trimmed non-empty value.
+	 * @param bool   $strictOpenAi True when the OpenAI base URL is the official one.
+	 * @return string Error text, empty when the key is acceptable.
+	 */
+	private static function apiKeyProblem( string $provider, string $submitted, bool $strictOpenAi = true ): string {
+		$noSpaces = 1 !== preg_match( '/\s/', $submitted );
+		$long     = strlen( $submitted ) >= 20;
+
+		if ( self::PROVIDER_OPENROUTER === $provider ) {
+			if ( str_starts_with( $submitted, 'sk-or-' ) && $noSpaces ) {
+				return '';
+			}
+
+			$rule = __( 'it must start with sk-or-', 'lingocanvas' );
+			$name = 'OpenRouter';
+		} elseif ( self::PROVIDER_DEEPSEEK === $provider ) {
+			if ( str_starts_with( $submitted, 'sk-' ) && ! str_starts_with( $submitted, 'sk-or-' ) && $long && $noSpaces ) {
+				return '';
+			}
+
+			$rule = __( 'it must start with sk-', 'lingocanvas' );
+			$name = 'DeepSeek';
+		} else {
+			if ( ! $strictOpenAi ) {
+				$rule = __( 'it must not contain spaces', 'lingocanvas' );
+				$ok   = $noSpaces;
+			} else {
+				$rule = __( 'it must start with sk- and be at least 20 characters without spaces', 'lingocanvas' );
+				$ok   = str_starts_with( $submitted, 'sk-' ) && $long && $noSpaces;
+			}
+
+			if ( $ok ) {
+				return '';
+			}
+
+			$name = 'OpenAI';
+		}
+
+		return sprintf(
+			/* translators: 1: provider name, 2: what a valid key looks like */
+			__( 'This does not look like a key for %1$s (%2$s). The key was not saved; the browser may have inserted a saved password. Paste the key from the provider\'s account.', 'lingocanvas' ),
+			$name,
+			$rule
 		);
 	}
 
@@ -763,7 +820,7 @@ final class Settings {
 	 * @param array<string, mixed> $input Raw data from $_POST.
 	 * @return array<string, mixed>
 	 */
-	private function sanitizeAiFields( array $input ): array {
+	private function sanitizeAiFields( array $input, array &$errors = array() ): array {
 		$raw        = $this->raw();
 		$dailyLimit = isset( $input['openai_daily_char_limit'] ) ? (int) $input['openai_daily_char_limit'] : $this->openAiDailyCharLimit();
 
@@ -778,14 +835,14 @@ final class Settings {
 
 		return array(
 			'openai_daily_char_limit'  => max( 0, min( 10000000, $dailyLimit ) ),
-			'openai_api_key'           => $this->sanitizeApiKey( $input, 'openai_api_key', $this->openAiApiKey() ),
+			'openai_api_key'           => $this->sanitizeApiKey( $input, 'openai_api_key', $this->openAiApiKey(), self::PROVIDER_OPENAI, $errors, '' === $baseUrl || self::DEFAULT_OPENAI_BASE_URL === $baseUrl ),
 			'openai_model'             => sanitize_text_field( (string) ( $input['openai_model'] ?? $this->openAiModel() ) ),
 			'openai_base_url'          => $baseUrl,
 			'openai_base_url_explicit' => $explicit,
 			'provider'                 => self::sanitizeProvider( (string) ( $input['provider'] ?? '' ), $this->provider() ),
-			'deepseek_api_key'         => $this->sanitizeApiKey( $input, 'deepseek_api_key', $this->deepSeekApiKey() ),
+			'deepseek_api_key'         => $this->sanitizeApiKey( $input, 'deepseek_api_key', $this->deepSeekApiKey(), self::PROVIDER_DEEPSEEK, $errors ),
 			'deepseek_model'           => sanitize_text_field( (string) ( $input['deepseek_model'] ?? $this->deepSeekModel() ) ),
-			'openrouter_api_key'       => $this->sanitizeApiKey( $input, 'openrouter_api_key', $this->openRouterApiKey() ),
+			'openrouter_api_key'       => $this->sanitizeApiKey( $input, 'openrouter_api_key', $this->openRouterApiKey(), self::PROVIDER_OPENROUTER, $errors ),
 			'openrouter_model'         => sanitize_text_field( (string) ( $input['openrouter_model'] ?? $this->openRouterModel() ) ),
 			'cloud_consent_at'         => $this->sanitizeCloudConsent( $input ),
 		);
@@ -840,14 +897,26 @@ final class Settings {
 	 *
 	 * @param array<string, mixed> $input Сырые данные из $_POST.
 	 */
-	private function sanitizeApiKey( array $input, string $field, string $current ): string {
+	private function sanitizeApiKey( array $input, string $field, string $current, string $provider, array &$errors, bool $strictOpenAi = true ): string {
 		if ( ! empty( $input[ $field . '_clear' ] ) ) {
 			return '';
 		}
 
 		$submitted = isset( $input[ $field ] ) ? trim( (string) $input[ $field ] ) : '';
 
-		return '' !== $submitted ? $submitted : $current;
+		if ( '' === $submitted ) {
+			return $current;
+		}
+
+		$problem = self::apiKeyProblem( $provider, $submitted, $strictOpenAi );
+
+		if ( '' !== $problem ) {
+			$errors[] = $problem;
+
+			return $current;
+		}
+
+		return $submitted;
 	}
 
 	/**

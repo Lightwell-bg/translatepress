@@ -89,7 +89,7 @@ final class AiModelsControllerTest extends TestCase {
 
 		$this->assertSame( 'deepseek', $data['provider'] );
 		$this->assertSame( 'fallback', $data['source'] );
-		$this->assertSame( array( 'deepseek-chat', 'deepseek-reasoner' ), array_column( $data['models'], 'id' ) );
+		$this->assertSame( array( 'deepseek-flash', 'deepseek-chat', 'deepseek-v4-pro' ), array_column( $data['models'], 'id' ) );
 		$this->assertSame( array(), lingocanvas_test_http()['calls'] );
 	}
 
@@ -123,6 +123,40 @@ final class AiModelsControllerTest extends TestCase {
 		$data = $controller->models( new \WP_REST_Request() )->get_data();
 
 		$this->assertSame( 'deepseek', $data['provider'] );
+	}
+
+	public function testKeyRouteIsDeniedForNonAdmins(): void {
+		lingocanvas_test_wp( array( 'caps' => array( 'manage_options' => false ) ) );
+
+		$this->assertFalse( $this->controller()->canManage() );
+	}
+
+	public function testKeyRouteReturnsTheDatabaseKeyWithNoStoreHeader(): void {
+		$response = $this->controller( self::KEY, '', 'sk-deepseek-12345678' )->key( new \WP_REST_Request( array( 'provider' => 'deepseek' ) ) );
+
+		$this->assertSame( array( 'key' => 'sk-deepseek-12345678', 'note' => '' ), $response->get_data() );
+		$this->assertSame( 'no-store, private', $response->get_headers()['Cache-Control'] );
+		$this->assertSame( array(), lingocanvas_test_http()['calls'] );
+	}
+
+	public function testKeyRouteNeverRevealsConstantKeys(): void {
+		lingocanvas_test_options( array( Settings::optionName() => array( 'openai_api_key' => 'sk-database-key-12345678' ) ) );
+		$controller = new AiModelsController(
+			new ProviderFactory( new Settings(), static fn( string $name ): ?string => ProviderFactory::CONST_API_KEY === $name ? 'sk-constant-key-12345678' : null, array() )
+		);
+
+		$data = $controller->key( new \WP_REST_Request( array( 'provider' => 'openai' ) ) )->get_data();
+
+		$this->assertSame( '', $data['key'] );
+		$this->assertNotSame( '', $data['note'] );
+		$this->assertStringNotContainsString( 'sk-', (string) json_encode( $data ) );
+	}
+
+	public function testKeyRouteHasNoKeyWhenNothingIsSavedAndRejectsUnknownProvider(): void {
+		$controller = $this->controller( '', '', '' );
+
+		$this->assertSame( '', $controller->key( new \WP_REST_Request( array( 'provider' => 'openai' ) ) )->get_data()['key'] );
+		$this->assertSame( '', $controller->key( new \WP_REST_Request( array( 'provider' => 'bogus' ) ) )->get_data()['key'] );
 	}
 
 	public function testOldOpenAiRouteIsAliasForOpenAi(): void {

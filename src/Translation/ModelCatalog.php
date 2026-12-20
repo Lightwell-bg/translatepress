@@ -42,8 +42,16 @@ final class ModelCatalog {
 		}
 
 		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
+			if ( str_contains( $lower, 'flash' ) ) {
+				return self::row( self::TIER_CHEAP, __( 'Fast and very cheap with high quality: the best price/quality for translation', 'lingocanvas' ), true );
+			}
+
+			if ( str_contains( $lower, '-pro' ) ) {
+				return self::row( self::TIER_EXPENSIVE, __( 'Most capable and more expensive; rarely needed for translation', 'lingocanvas' ), false );
+			}
+
 			if ( str_starts_with( $lower, 'deepseek-chat' ) ) {
-				return self::row( self::TIER_CHEAP, __( 'Very cheap with high quality: the best price/quality for translation', 'lingocanvas' ), true );
+				return self::row( self::TIER_CHEAP, __( 'Older alias; choose deepseek-flash if it is in the list', 'lingocanvas' ), true );
 			}
 
 			if ( str_contains( $lower, 'reasoner' ) ) {
@@ -103,7 +111,7 @@ final class ModelCatalog {
 		}
 
 		if ( Settings::PROVIDER_DEEPSEEK === $provider ) {
-			return array( 'deepseek-chat', 'deepseek-reasoner' );
+			return array( 'deepseek-flash', 'deepseek-v4-pro', 'deepseek-chat' );
 		}
 
 		return array( 'gpt-4.1-mini', 'gpt-4.1-nano', 'gpt-4.1', 'gpt-4o-mini', 'gpt-4o', 'gpt-5-mini', 'gpt-5' );
@@ -166,7 +174,7 @@ final class ModelCatalog {
 				? __( 'Cheap', 'lingocanvas' )
 				: ( self::TIER_MID === $tier ? __( 'Medium price', 'lingocanvas' ) : __( 'Expensive', 'lingocanvas' ) ) );
 
-		$recommended = str_starts_with( $name, 'deepseek-chat' ) && 'deepseek' === $vendor
+		$recommended = ( 'deepseek' === $vendor && ( str_starts_with( $name, 'deepseek-chat' ) || 1 === preg_match( '/^deepseek-.*flash/', $name ) ) )
 			|| ( 'openai' === $vendor && in_array( $name, array( 'gpt-4.1-mini', 'gpt-4o-mini' ), true ) )
 			|| ( 'google' === $vendor && str_contains( $name, 'gemini' ) && str_contains( $name, 'flash' ) && ! str_contains( $name, 'lite' ) );
 

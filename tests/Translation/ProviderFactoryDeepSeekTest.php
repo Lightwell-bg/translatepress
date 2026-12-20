@@ -47,10 +47,10 @@ final class ProviderFactoryDeepSeekTest extends TestCase {
 		$this->assertInstanceOf( ManualProvider::class, $factory->create() );
 	}
 
-	public function testDeepSeekModelDefaultsToDeepSeekChat(): void {
+	public function testDeepSeekModelDefaultsToDeepSeekFlash(): void {
 		$factory = $this->factory( array( 'provider' => 'deepseek', 'deepseek_api_key' => 'sk-ds' ) );
 
-		$this->assertSame( 'deepseek-chat', $factory->model() );
+		$this->assertSame( 'deepseek-flash', $factory->model() );
 		$this->assertSame( 'https://api.deepseek.com', $factory->baseUrl() );
 		$this->assertTrue( $factory->isReady() );
 		$this->assertInstanceOf( OpenAiProvider::class, $factory->create() );

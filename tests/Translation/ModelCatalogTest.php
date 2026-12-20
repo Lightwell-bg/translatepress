@@ -35,6 +35,8 @@ final class ModelCatalogTest extends TestCase {
 			'future gpt'      => array( 'gpt-6-luna', 'openai', 2, false ),
 			'unknown'         => array( 'some-model', 'openai', 0, false ),
 			'ds chat'         => array( 'deepseek-chat', 'deepseek', 1, true ),
+			'ds flash'        => array( 'deepseek-flash', 'deepseek', 1, true ),
+			'ds v4 pro'       => array( 'deepseek-v4-pro', 'deepseek', 3, false ),
 			'ds reasoner'     => array( 'deepseek-reasoner', 'deepseek', 2, false ),
 			'ds unknown'      => array( 'deepseek-coder', 'deepseek', 0, false ),
 			'ds gpt-like'     => array( 'gpt-4o', 'deepseek', 0, false ),
@@ -51,7 +53,7 @@ final class ModelCatalogTest extends TestCase {
 	}
 
 	public function testFallbackListsAndPricingUrls(): void {
-		$this->assertSame( array( 'deepseek-chat', 'deepseek-reasoner' ), ModelCatalog::fallback( 'deepseek' ) );
+		$this->assertSame( array( 'deepseek-flash', 'deepseek-v4-pro', 'deepseek-chat' ), ModelCatalog::fallback( 'deepseek' ) );
 		$this->assertContains( 'gpt-4.1-mini', ModelCatalog::fallback( 'openai' ) );
 		$this->assertSame( 'https://openai.com/api/pricing/', ModelCatalog::pricingUrl( 'openai' ) );
 		$this->assertSame( 'https://api-docs.deepseek.com/quick_start/pricing', ModelCatalog::pricingUrl( 'deepseek' ) );

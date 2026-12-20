@@ -293,6 +293,25 @@ final class AllowedHtmlTest extends TestCase {
 		);
 	}
 
+	public function testStatusBannerIsCovered(): void {
+		$this->configure( Settings::POSTS_MANUAL );
+
+		$settings = new Settings();
+		$page     = new AiSettingsPage( $settings, new ProviderFactory( $settings, static fn( string $name ): ?string => null, array() ) );
+
+		$this->assertCovered( $page->statusBannerHtml(), AllowedHtml::statusBanner() );
+		$this->assertStringContainsString( 'mlp-banner--bad', $page->statusBannerHtml() );
+
+		$this->configure( Settings::POSTS_MANUAL, array( 'provider' => 'deepseek', 'deepseek_api_key' => 'sk-ds-1234567890abcdef' ) );
+
+		$settings = new Settings();
+		$page     = new AiSettingsPage( $settings, new ProviderFactory( $settings, static fn( string $name ): ?string => null, array() ) );
+
+		$this->assertCovered( $page->statusBannerHtml(), AllowedHtml::statusBanner() );
+		$this->assertStringContainsString( 'mlp-banner--ok', $page->statusBannerHtml() );
+		$this->assertStringContainsString( 'DeepSeek · deepseek-flash', $page->statusBannerHtml() );
+	}
+
 	public function testKeyStatusCoversAllSources(): void {
 		$allowed = AllowedHtml::keyStatus();
 
@@ -330,6 +349,23 @@ final class AllowedHtmlTest extends TestCase {
 		$this->assertCovered( StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_ALL, 0, '' ), $allowed );
 		$this->assertCovered( StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_GLOBAL, 0, '' ), $allowed );
 		$this->assertCovered( StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_OBJECT, 42, 'Про "нас" <b>' ), $allowed );
+	}
+
+	// --- Progress strip ----------------------------------------------------------
+
+	public function testProgressStripCoversTheMarkup(): void {
+		$allowed = AllowedHtml::progressStrip();
+
+		$this->assertCovered( StringTranslationPage::progressMarkup( 3, 10 ), $allowed );
+		$this->assertCovered( StringTranslationPage::progressMarkup( 0, 5 ), $allowed );
+	}
+
+	public function testProgressMarkupClampsAndEscapes(): void {
+		$html = StringTranslationPage::progressMarkup( 99, 10 );
+
+		$this->assertStringContainsString( 'value="10"', $html );
+		$this->assertStringContainsString( 'max="10"', $html );
+		$this->assertStringNotContainsString( '<script', $html );
 	}
 
 	public function testScopeControlKeepsTheHiddenAttributeOfPickerAndList(): void {

@@ -196,6 +196,7 @@
 		var locale = input.getAttribute( 'data-locale' );
 
 		button.disabled = true;
+		button.classList.add( 'is-busy' );
 		showRowError( input, '', '' );
 		setStatus( row, settings.i18n.translating, 'saving' );
 
@@ -228,6 +229,7 @@
 			} )
 			.finally( function () {
 				button.disabled = false;
+				button.classList.remove( 'is-busy' );
 			} );
 	}
 

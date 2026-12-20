@@ -97,40 +97,46 @@
 	margin-bottom: 4px;
 }
 
+/* Status pills: green = translated, amber = not translated, red = error. */
 .wp-mlp-status {
 	display: inline-block;
-	padding: 2px 8px;
-	border-radius: 9px;
+	padding: 2px 10px;
+	border-radius: 999px;
 	font-size: 12px;
-	line-height: 1.6;
+	font-weight: 600;
+	line-height: 1.7;
 	background: #f0f0f1;
 	color: #3c434a;
 }
 
-.wp-mlp-status--approved {
-	background: #edfaef;
-	color: #00650f;
+.wp-mlp-status--approved,
+.wp-mlp-status--locale_file,
+.wp-mlp-status--overridden {
+	background: #e7f7ee;
+	color: #1a7f45;
 }
 
-.wp-mlp-status--missing {
-	background: #fcf0f1;
-	color: #8a2424;
+.wp-mlp-status--missing,
+.wp-mlp-status--stale {
+	background: #fff4d6;
+	color: #8a5a00;
 }
 
 .wp-mlp-status--machine,
 .wp-mlp-status--review {
-	background: #fcf9e8;
-	color: #614b00;
+	background: #e8f0fe;
+	color: #1a4aa8;
 }
 
-.wp-mlp-status--stale {
-	background: #fcf0f1;
-	color: #8a2424;
+.wp-mlp-status--failed,
+.wp-mlp-status--rejected {
+	background: #fdecec;
+	color: #b42318;
 }
 
-.wp-mlp-status--failed {
-	background: #d63638;
-	color: #fff;
+.wp-mlp-status--saving {
+	background: #f0f0f1;
+	color: #50575e;
 }
 
 .wp-mlp-delete,
@@ -148,13 +154,85 @@
 	text-decoration: underline;
 }
 
-.wp-mlp-translate {
-	color: #2271b1;
+/* "Translate with AI": a button in the accent of the selected provider. */
+.wp-mlp-translate.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	background: var(--mlp-accent-strong, #0b7a5e);
+	border-color: var(--mlp-accent-strong, #0b7a5e);
+	color: #fff;
 }
 
-.wp-mlp-translate:hover {
-	color: #135e96;
-	text-decoration: underline;
+.wp-mlp-translate.button:hover,
+.wp-mlp-translate.button:focus {
+	background: var(--mlp-accent-strong, #0b7a5e);
+	border-color: var(--mlp-accent-strong, #0b7a5e);
+	filter: brightness(0.92);
+	color: #fff;
+}
+
+.wp-mlp-translate.button[disabled] {
+	opacity: 0.7;
+	color: #fff;
+}
+
+.wp-mlp-translate .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+.wp-mlp-translate.is-busy .dashicons {
+	animation: mlp-spin 1s linear infinite;
+}
+
+/* Filter bar: a panel with an accent top border, full width of the list. */
+.lingocanvas-ui .mlp-panel--toolbar {
+	max-width: none;
+	margin-top: 12px;
+	padding: 4px 16px 12px;
+}
+
+.lingocanvas-ui .mlp-panel--toolbar .wp-mlp-filters {
+	margin: 12px 0 4px;
+}
+
+.lingocanvas-ui .mlp-panel--toolbar .wp-mlp-purge {
+	margin: 8px 0 0;
+}
+
+/* The list itself: rounded, zebra rows with a hover highlight. */
+.wp-mlp-table {
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.wp-mlp-table thead th {
+	background: #f0f3ff;
+	border-bottom: 2px solid #4d6bfe;
+	color: #1d2327;
+}
+
+.wp-mlp-table.striped > tbody > :nth-child(odd) {
+	background: #f8f9ff;
+}
+
+.wp-mlp-table tbody tr:hover {
+	background: #eef1ff;
+}
+
+@media (max-width: 782px) {
+	.wp-mlp-strings .wp-mlp-table {
+		display: block;
+		overflow-x: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-mlp-translate.is-busy .dashicons {
+		animation: none;
+	}
 }
 
 /* Поле «страница N из M» — это форма, но выглядеть должна как в списках ядра. */

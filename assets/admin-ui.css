@@ -1,0 +1,280 @@
+/*
+ * Shared look of the LingoCanvas admin pages (Languages, String translation, AI translation):
+ * accent tokens, status banner, panels with a coloured top border, pills, progress strip and the
+ * spinning icon. Enqueued on every LingoCanvas admin page; the page wrapper carries .lingocanvas-ui.
+ * Text colours keep a contrast of at least 4.5:1 against their background.
+ */
+
+/* ---- Accent tokens (provider accents are picked with a mlp-accent-* class on the wrapper) ---- */
+.lingocanvas-ui {
+	--mlp-accent: #10a37f;
+	--mlp-accent-strong: #0b7a5e;
+}
+
+.lingocanvas-ui.mlp-accent-openai {
+	--mlp-accent: #10a37f;
+	--mlp-accent-strong: #0b7a5e;
+}
+
+.lingocanvas-ui.mlp-accent-deepseek {
+	--mlp-accent: #4d6bfe;
+	--mlp-accent-strong: #3b55d9;
+}
+
+.lingocanvas-ui.mlp-accent-openrouter {
+	--mlp-accent: #7c3aed;
+	--mlp-accent-strong: #6d28d9;
+}
+
+.lingocanvas-ui.mlp-accent-cloud {
+	--mlp-accent: #f97316;
+	--mlp-accent-strong: #c2410c;
+}
+
+/* ---- Status banner ---- */
+.mlp-banner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 16px 0;
+	padding: 12px 16px;
+	border-radius: 8px;
+	border-left: 4px solid;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.mlp-banner .dashicons {
+	flex: none;
+	font-size: 22px;
+	width: 22px;
+	height: 22px;
+}
+
+.mlp-banner--ok {
+	background: #e7f7ee;
+	border-color: #1a7f45;
+	color: #14532d;
+}
+
+.mlp-banner--ok .dashicons {
+	color: #1a7f45;
+}
+
+.mlp-banner--bad {
+	background: #fdecec;
+	border-color: #c62828;
+	color: #7f1d1d;
+}
+
+.mlp-banner--bad .dashicons {
+	color: #c62828;
+}
+
+/* ---- Panels ---- */
+.lingocanvas-ui .mlp-panel {
+	--mlp-panel-accent: #8c8f94;
+	margin: 0 0 16px;
+	padding: 4px 20px 12px;
+	max-width: 960px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-top: 4px solid var(--mlp-panel-accent);
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Provider panels (AI page). */
+.lingocanvas-ui .mlp-panel--openai {
+	--mlp-panel-accent: #10a37f;
+}
+
+.lingocanvas-ui .mlp-panel--deepseek {
+	--mlp-panel-accent: #4d6bfe;
+}
+
+.lingocanvas-ui .mlp-panel--openrouter {
+	--mlp-panel-accent: #7c3aed;
+}
+
+.lingocanvas-ui .mlp-panel--cloud {
+	--mlp-panel-accent: #f97316;
+}
+
+/* Group panels (Languages page and String translation page). */
+.lingocanvas-ui .mlp-panel--languages {
+	--mlp-panel-accent: #4d6bfe;
+}
+
+.lingocanvas-ui .mlp-panel--default {
+	--mlp-panel-accent: #0e7490;
+}
+
+.lingocanvas-ui .mlp-panel--collect {
+	--mlp-panel-accent: #d97706;
+}
+
+.lingocanvas-ui .mlp-panel--sitemap {
+	--mlp-panel-accent: #10a37f;
+}
+
+.lingocanvas-ui .mlp-panel--posts {
+	--mlp-panel-accent: #7c3aed;
+}
+
+.lingocanvas-ui .mlp-panel--uninstall {
+	--mlp-panel-accent: #b42318;
+}
+
+.lingocanvas-ui .mlp-panel--filters {
+	--mlp-panel-accent: #4d6bfe;
+}
+
+.lingocanvas-ui .mlp-panel__title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 14px 0 4px;
+	padding: 0;
+	font-size: 16px;
+}
+
+.lingocanvas-ui .mlp-panel__title .dashicons {
+	flex: none;
+	color: var(--mlp-panel-accent);
+	font-size: 22px;
+	width: 22px;
+	height: 22px;
+}
+
+.lingocanvas-ui .mlp-panel .form-table {
+	margin-top: 0;
+}
+
+.lingocanvas-ui .mlp-panel .form-table th {
+	padding-left: 0;
+}
+
+/* ---- Pills ---- */
+.mlp-pill {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.7;
+	white-space: nowrap;
+}
+
+.mlp-pill--1,
+.mlp-pill--ok {
+	background: #e7f7ee;
+	color: #1a7f45;
+}
+
+.mlp-pill--2,
+.mlp-pill--warn {
+	background: #fff4d6;
+	color: #8a5a00;
+}
+
+.mlp-pill--3,
+.mlp-pill--bad {
+	background: #fdecec;
+	color: #b42318;
+}
+
+.mlp-pill--0,
+.mlp-pill--muted {
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.mlp-pill--star,
+.mlp-pill--gold {
+	background: #fff1c2;
+	color: #7a5200;
+}
+
+.mlp-pill--badge {
+	background: #f0f0f1;
+	color: #3c434a;
+}
+
+/* ---- Progress strip ---- */
+.mlp-progress-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin: 12px 0;
+	padding: 10px 16px;
+	max-width: 960px;
+	box-sizing: border-box;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	font-size: 13px;
+	color: #1d2327;
+}
+
+.mlp-progress-strip__label {
+	font-weight: 600;
+}
+
+.mlp-progress {
+	flex: 1 1 200px;
+	height: 10px;
+	border: 0;
+	border-radius: 999px;
+	background: #e4e6e9;
+	overflow: hidden;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.mlp-progress::-webkit-progress-bar {
+	background: #e4e6e9;
+	border-radius: 999px;
+}
+
+.mlp-progress::-webkit-progress-value {
+	background: #1a7f45;
+	border-radius: 999px;
+}
+
+.mlp-progress::-moz-progress-bar {
+	background: #1a7f45;
+	border-radius: 999px;
+}
+
+/* ---- Accent buttons ---- */
+.lingocanvas-ui .button-primary {
+	background: var(--mlp-accent-strong);
+	border-color: var(--mlp-accent-strong);
+	color: #fff;
+}
+
+.lingocanvas-ui .button-primary:hover,
+.lingocanvas-ui .button-primary:focus {
+	background: var(--mlp-accent-strong);
+	border-color: var(--mlp-accent-strong);
+	filter: brightness(0.92);
+	color: #fff;
+}
+
+/* ---- Spinner ---- */
+@keyframes mlp-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (max-width: 600px) {
+	.lingocanvas-ui .mlp-panel {
+		padding: 4px 12px 12px;
+	}
+}

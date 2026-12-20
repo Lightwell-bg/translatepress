@@ -4,7 +4,7 @@ Tags: multilingual, translation, translate, language switcher, hreflang
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.6.0
+Stable tag: 0.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,6 +209,19 @@ PHP 8.1 or newer. On PHP 8.4+ the built-in HTML5 parser is used; on 8.1 to 8.3 t
 LingoCanvas translates every page that WordPress renders through a theme template: content, menus, widgets, header, footer and SEO tags (title, meta description, canonical, hreflang). Output that another plugin or theme prints and ends itself before WordPress loads the template (for example a custom page printed on `template_redirect` followed by `exit`) bypasses the template and is not translated.
 
 == Changelog ==
+
+= 0.6.3 =
+* The "Languages" page is now colourful: a panel with a coloured heading for each group of settings (languages, default language, string collection, sitemap, untranslated posts, uninstall), a status pill per language (Published, Draft), a gold "Default" pill, larger flags, rounded order buttons and zebra rows.
+* The "String translation" page is now colourful: the filters sit in a panel, status pills (green translated, amber not translated, red error), a "Translated N of M" progress strip for the selected language, and the "Translate with AI" button in the colour of the selected provider with a spinning icon while it works.
+* All LingoCanvas admin pages share one stylesheet.
+
+= 0.6.2 =
+* Fixed: a custom OpenAI-compatible gateway key of any format (no spaces) is accepted; the strict "sk-" check applies only to the official OpenAI address.
+* Fixed: "Show key" no longer puts the saved key into the form field; it is shown in a separate read-only box with a "Copy" button, so a stale browser tab cannot save an old key back.
+* Fixed: browsers (Chrome) could autofill a saved password into the API key field and the plugin saved it as the key. The key fields are now masked text inputs that browsers do not autofill, and a value that does not look like a key of the provider is rejected with a red notice and is not saved.
+* New: a "Show key" eye button in every API key field (the saved key is fetched only on click, never printed in the page).
+* The "AI translation" page is now colourful: a green/red status banner, provider cards, a panel per provider, price and quality pills under the model list.
+* DeepSeek: the default model is now deepseek-flash (DeepSeek-V4.1-Flash); deepseek-v4-pro is marked as a more expensive model, deepseek-chat as an older alias.
 
 = 0.6.0 =
 * New separate settings screen "Multilingual > AI translation" with the provider choice, keys, models and the daily limit (they moved out of "Languages").

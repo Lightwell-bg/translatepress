@@ -168,7 +168,7 @@ final class HelpTabs implements Hookable {
 					. '<ol>'
 					. '<li>' . esc_html__( 'Create a key at platform.deepseek.com/api_keys and top up the balance at platform.deepseek.com/top_up.', 'lingocanvas' ) . '</li>'
 					. '<li>' . esc_html__( 'Here, choose "DeepSeek" as the provider, paste the key into the "DeepSeek key" field and click "Save".', 'lingocanvas' ) . '</li>'
-					. '<li>' . esc_html__( 'In the "DeepSeek model" list keep deepseek-chat — it is marked as recommended.', 'lingocanvas' ) . '</li>'
+					. '<li>' . esc_html__( 'In the "DeepSeek model" list keep deepseek-flash — it is marked as recommended.', 'lingocanvas' ) . '</li>'
 					. '</ol>',
 			),
 			'models'   => array(

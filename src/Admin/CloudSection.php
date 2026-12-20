@@ -130,19 +130,41 @@ final class CloudSection implements Hookable {
 	public function providerHtml(): string {
 		$current = $this->settings->provider();
 
-		$radio = static fn( string $value, string $label ): string => sprintf(
-			'<p><label><input type="radio" name="provider" value="%1$s"%2$s> %3$s</label></p>',
-			esc_attr( $value ),
-			Settings::sanitizeProvider( $current, Settings::PROVIDER_OPENAI ) === $value ? ' checked="checked"' : '',
-			esc_html( $label )
-		);
+		$selected = Settings::sanitizeProvider( $current, Settings::PROVIDER_OPENAI );
 
-		return '<fieldset><legend class="screen-reader-text"><span>' . esc_html__( 'AI translation provider', 'lingocanvas' ) . '</span></legend>'
-			. $radio( Settings::PROVIDER_OPENAI, __( 'OpenAI (own API key)', 'lingocanvas' ) )
-			. $radio( Settings::PROVIDER_DEEPSEEK, __( 'DeepSeek (own API key) — works from Russia', 'lingocanvas' ) )
-			. $radio( Settings::PROVIDER_OPENROUTER, __( 'OpenRouter (own API key)', 'lingocanvas' ) )
-			. $radio( Settings::PROVIDER_CLOUD, __( 'LingoCanvas Cloud', 'lingocanvas' ) )
-			. '</fieldset>';
+		/*
+		 * One card per provider: the real radio is visually hidden but focusable (without
+		 * JS and CSS it still works). The accent colour comes from the card class.
+		 */
+		$card = static function ( string $value, string $name, string $icon, string $tagline, array $badges ) use ( $selected ): string {
+			$pills = '';
+
+			foreach ( $badges as $badge ) {
+				$pills .= '<span class="mlp-pill mlp-pill--badge">' . esc_html( $badge ) . '</span>';
+			}
+
+			return sprintf(
+				'<label class="mlp-card mlp-card--%1$s"><input type="radio" class="mlp-card__radio" name="provider" value="%1$s"%2$s>'
+				. '<span class="mlp-card__icon"><span class="dashicons %3$s" aria-hidden="true"></span></span>'
+				. '<span class="mlp-card__name">%4$s</span><span class="mlp-card__tag">%5$s</span><span class="mlp-card__badges">%6$s</span></label>',
+				esc_attr( $value ),
+				$selected === $value ? ' checked="checked"' : '',
+				esc_attr( $icon ),
+				esc_html( $name ),
+				esc_html( $tagline ),
+				$pills
+			);
+		};
+
+		$ownKey = __( 'Own key', 'lingocanvas' );
+
+		return '<fieldset class="mlp-cards"><legend class="screen-reader-text"><span>' . esc_html__( 'AI translation provider', 'lingocanvas' ) . '</span></legend>'
+			. '<div class="mlp-card-grid">'
+			. $card( Settings::PROVIDER_OPENAI, 'OpenAI', 'dashicons-admin-site-alt3', __( 'GPT models; blocked from Russia', 'lingocanvas' ), array( $ownKey ) )
+			. $card( Settings::PROVIDER_DEEPSEEK, 'DeepSeek', 'dashicons-superhero-alt', __( 'Cheap and good, works from Russia', 'lingocanvas' ), array( $ownKey, __( 'Recommended for RU', 'lingocanvas' ) ) )
+			. $card( Settings::PROVIDER_OPENROUTER, 'OpenRouter', 'dashicons-networking', __( 'Hundreds of models, live prices', 'lingocanvas' ), array( $ownKey, __( 'Live prices', 'lingocanvas' ) ) )
+			. $card( Settings::PROVIDER_CLOUD, 'LingoCanvas Cloud', 'dashicons-cloud', __( 'No key needed, pay per plan', 'lingocanvas' ), array( __( 'Service', 'lingocanvas' ) ) )
+			. '</div></fieldset>';
 	}
 
 	/**

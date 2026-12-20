@@ -305,6 +305,7 @@ final class InterfaceStringsScreen {
 		$labels = $this->domainLabels();
 
 		?>
+		<div class="mlp-panel mlp-panel--filters mlp-panel--toolbar">
 		<form method="get" class="wp-mlp-filters">
 			<input type="hidden" name="page" value="<?php echo esc_attr( StringTranslationPage::MENU_SLUG ); ?>">
 			<input type="hidden" name="lingocanvas_tab" value="<?php echo esc_attr( StringTranslationPage::TAB_INTERFACE ); ?>">
@@ -355,6 +356,7 @@ final class InterfaceStringsScreen {
 				?>
 			</span>
 		</form>
+		</div>
 		<?php
 	}
 

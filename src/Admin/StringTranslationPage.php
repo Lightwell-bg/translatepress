@@ -236,7 +236,9 @@ final class StringTranslationPage implements Hookable {
 			return;
 		}
 
-		wp_enqueue_style( 'lingocanvas-admin', Assets::url( 'assets/admin.css' ), array(), Assets::version( 'assets/admin.css' ) );
+		$ui = Assets::enqueueAdminUi();
+
+		wp_enqueue_style( 'lingocanvas-admin', Assets::url( 'assets/admin.css' ), array( $ui ), Assets::version( 'assets/admin.css' ) );
 		wp_enqueue_script( 'lingocanvas-admin', Assets::url( 'assets/admin.js' ), array(), Assets::version( 'assets/admin.js' ), true );
 
 		wp_localize_script(
@@ -287,10 +289,11 @@ final class StringTranslationPage implements Hookable {
 		$tab     = self::parseTab( $this->rawTab() );
 
 		?>
-		<div class="wrap wp-mlp-strings">
+		<div class="wrap wp-mlp-strings lingocanvas-ui mlp-accent-<?php echo esc_attr( Settings::sanitizeProvider( $this->settings->provider(), Settings::PROVIDER_OPENAI ) ); ?>">
 			<h1><?php esc_html_e( 'String translation', 'lingocanvas' ); ?></h1>
 
 			<?php $this->renderTabs( $tab, $filters['locale'] ); ?>
+			<?php echo wp_kses( $this->progressHtml( $tab, $filters['locale'] ), AllowedHtml::progressStrip() ); ?>
 			<?php $this->renderPurgeNotice(); ?>
 			<?php $this->renderAiNotice(); ?>
 
@@ -305,6 +308,68 @@ final class StringTranslationPage implements Hookable {
 			<?php $this->renderCleanForm( $tab, $filters['locale'] ); ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * "Translated N of M" strip for the selected language of the current tab.
+	 *
+	 * Reuses SourceRepository::paginate() with one row per page: two COUNT queries (all strings
+	 * and strings without a translation) for the selected language only, not for every language.
+	 * The "Interface" tab is skipped: its strings come from language packs, "translated" means
+	 * something else there.
+	 *
+	 * @param string $tab    Current tab.
+	 * @param string $locale Selected language.
+	 * @return string Escaped markup (pass through wp_kses with AllowedHtml::progressStrip()), empty when not shown.
+	 */
+	private function progressHtml( string $tab, string $locale ): string {
+		if ( self::TAB_INTERFACE === $tab ) {
+			return '';
+		}
+
+		if ( self::TAB_SEO === $tab ) {
+			$type = SourceRepository::TYPE_SEO;
+		} elseif ( self::TAB_LINKS === $tab ) {
+			$type = SourceRepository::TYPE_LINK;
+		} else {
+			$type = SourceRepository::TYPE_CONTENT;
+		}
+
+		$base  = array(
+			'locale'   => $locale,
+			'type'     => $type,
+			'per_page' => 1,
+		);
+		$total = (int) $this->sources->paginate( $base )['total'];
+
+		if ( $total < 1 ) {
+			return '';
+		}
+
+		$missing = (int) $this->sources->paginate( array_merge( $base, array( 'status' => TranslationStatus::MISSING ) ) )['total'];
+
+		return self::progressMarkup( max( 0, $total - $missing ), $total );
+	}
+
+	/**
+	 * Markup of the progress strip. Pure function; all values are numbers or escaped text.
+	 *
+	 * @param int $done  Translated strings.
+	 * @param int $total All strings.
+	 */
+	public static function progressMarkup( int $done, int $total ): string {
+		$done  = max( 0, min( $done, $total ) );
+		$label = sprintf(
+			/* translators: 1: number of translated strings, 2: total number of strings */
+			__( 'Translated %1$s of %2$s', 'lingocanvas' ),
+			number_format_i18n( $done ),
+			number_format_i18n( $total )
+		);
+
+		return '<div class="mlp-progress-strip" role="group">'
+			. '<span class="mlp-progress-strip__label">' . esc_html( $label ) . '</span>'
+			. '<progress class="mlp-progress" max="' . esc_attr( (string) $total ) . '" value="' . esc_attr( (string) $done ) . '" aria-label="' . esc_attr( $label ) . '"></progress>'
+			. '</div>';
 	}
 
 	/**
@@ -589,8 +654,9 @@ final class StringTranslationPage implements Hookable {
 					<?php esc_html_e( 'Save', 'lingocanvas' ); ?>
 				</button>
 				<?php if ( $this->providers->isReady() && ! $isLink ) : ?>
-					<button type="button" class="button-link wp-mlp-translate"
+					<button type="button" class="button wp-mlp-translate"
 						title="<?php esc_attr_e( 'Fill the field with an AI translation — does not save automatically', 'lingocanvas' ); ?>">
+						<span class="dashicons dashicons-update" aria-hidden="true"></span>
 						<?php esc_html_e( 'Translate with AI', 'lingocanvas' ); ?>
 					</button>
 				<?php endif; ?>
@@ -619,6 +685,7 @@ final class StringTranslationPage implements Hookable {
 	 */
 	private function renderFilters( array $secondary, array $filters, int $total, string $tab = self::TAB_CONTENT ): void {
 		?>
+		<div class="mlp-panel mlp-panel--filters mlp-panel--toolbar">
 		<form method="get" class="wp-mlp-filters">
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::MENU_SLUG ); ?>">
 			<input type="hidden" name="lingocanvas_tab" value="<?php echo esc_attr( $tab ); ?>">
@@ -704,6 +771,7 @@ final class StringTranslationPage implements Hookable {
 				<?php esc_html_e( 'Source strings will stay — only translations into this language will be deleted.', 'lingocanvas' ); ?>
 			</span>
 		</form>
+		</div>
 		<?php
 	}
 

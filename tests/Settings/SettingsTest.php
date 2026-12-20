@@ -381,12 +381,12 @@ final class SettingsTest extends TestCase {
 		$result = $settings->sanitize(
 			array(
 				'default_locale' => 'ru',
-				'openai_api_key' => 'sk-new',
+				'openai_api_key' => 'sk-new-1234567890abcdef',
 				'languages'      => array( array( 'locale' => 'ru', 'slug' => 'ru' ) ),
 			)
 		);
 
-		$this->assertSame( 'sk-new', $result['settings']['openai_api_key'] );
+		$this->assertSame( 'sk-new-1234567890abcdef', $result['settings']['openai_api_key'] );
 	}
 
 	public function testExplicitClearCheckboxWipesTheKeyEvenIfFieldIsBlank(): void {

@@ -97,11 +97,62 @@ final class SettingsAiTest extends TestCase {
 		$kept = $settings->sanitizeAi( array( 'deepseek_api_key' => '' ) );
 		$this->assertSame( 'sk-ds', $kept['settings']['deepseek_api_key'] );
 
-		$replaced = $settings->sanitizeAi( array( 'deepseek_api_key' => ' sk-new ' ) );
-		$this->assertSame( 'sk-new', $replaced['settings']['deepseek_api_key'] );
+		$replaced = $settings->sanitizeAi( array( 'deepseek_api_key' => ' sk-new-1234567890abcdef ' ) );
+		$this->assertSame( 'sk-new-1234567890abcdef', $replaced['settings']['deepseek_api_key'] );
+		$this->assertSame( array(), $replaced['errors'] );
 
 		$cleared = $settings->sanitizeAi( array( 'deepseek_api_key' => '', 'deepseek_api_key_clear' => '1' ) );
 		$this->assertSame( '', $cleared['settings']['deepseek_api_key'] );
+	}
+
+	public function testAutofilledPasswordIsNotSavedAsKey(): void {
+		$settings = $this->settings(
+			array(
+				'deepseek_api_key'   => 'sk-ds-1234567890abcdef',
+				'openai_api_key'     => 'sk-openai-1234567890abcdef',
+				'openrouter_api_key' => 'sk-or-1234567890abcdef',
+			)
+		);
+
+		$out = $settings->sanitizeAi(
+			array(
+				'deepseek_api_key'   => 'MyBrowserPassword0307',
+				'openai_api_key'     => 'has space inside the value',
+				'openrouter_api_key' => 'sk-ds-1234567890abcdef',
+			)
+		);
+
+		$this->assertCount( 3, $out['errors'] );
+		$all = implode( ' ', $out['errors'] );
+		$this->assertStringContainsString( 'DeepSeek', $all );
+		$this->assertStringContainsString( 'OpenRouter', $all );
+		$this->assertStringContainsString( 'OpenAI', $all );
+		$this->assertStringContainsString( 'browser may have inserted', $all );
+		$this->assertSame( 'sk-ds-1234567890abcdef', $out['settings']['deepseek_api_key'] );
+		$this->assertSame( 'sk-openai-1234567890abcdef', $out['settings']['openai_api_key'] );
+		$this->assertSame( 'sk-or-1234567890abcdef', $out['settings']['openrouter_api_key'] );
+
+		// A DeepSeek key must not be an OpenRouter key.
+		$bad = $settings->sanitizeAi( array( 'deepseek_api_key' => 'sk-or-1234567890abcdef' ) );
+		$this->assertCount( 1, $bad['errors'] );
+
+		// Official OpenAI address: strict rule (sk-, 20+ characters).
+		$strict = $settings->sanitizeAi( array( 'openai_api_key' => 'gateway-token-1234567890' ) );
+		$this->assertCount( 1, $strict['errors'] );
+		$this->assertSame( 'sk-openai-1234567890abcdef', $strict['settings']['openai_api_key'] );
+
+		// Custom gateway: any non-empty value without whitespace, even a short one.
+		$gateway = $settings->sanitizeAi( array( 'openai_base_url' => 'https://gateway.test/v1', 'openai_api_key' => 'gw-short' ) );
+		$this->assertSame( array(), $gateway['errors'] );
+		$this->assertSame( 'gw-short', $gateway['settings']['openai_api_key'] );
+
+		$gatewaySpaces = $settings->sanitizeAi( array( 'openai_base_url' => 'https://gateway.test/v1', 'openai_api_key' => 'has space' ) );
+		$this->assertCount( 1, $gatewaySpaces['errors'] );
+
+		// Stored custom base URL applies when the form does not send one.
+		$stored = $this->settings( array( 'openai_base_url' => 'https://gateway.test/v1', 'openai_base_url_explicit' => true ) );
+		$kept   = $stored->sanitizeAi( array( 'openai_api_key' => 'gw-short' ) );
+		$this->assertSame( array(), $kept['errors'] );
 	}
 
 	public function testSanitizeAiHandlesOpenAiFieldsAndConsent(): void {

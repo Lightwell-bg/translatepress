@@ -110,8 +110,8 @@ final class AiSettingsPageTest extends TestCase {
 	public function testPostedInputFeedsSanitizeAiAndKeepsLanguages(): void {
 		$_POST = array(
 			'provider'                => 'deepseek',
-			'deepseek_api_key'        => 'sk-ds-123',
-			'deepseek_model'          => 'deepseek-chat',
+			'deepseek_api_key'        => 'sk-ds-1234567890abcdef',
+			'deepseek_model'          => 'deepseek-flash',
 			'openai_daily_char_limit' => '5000',
 		);
 
@@ -120,7 +120,7 @@ final class AiSettingsPageTest extends TestCase {
 		$result   = $settings->sanitizeAi( $page->postedInput() );
 
 		$this->assertSame( 'deepseek', $result['settings']['provider'] );
-		$this->assertSame( 'sk-ds-123', $result['settings']['deepseek_api_key'] );
+		$this->assertSame( 'sk-ds-1234567890abcdef', $result['settings']['deepseek_api_key'] );
 		$this->assertSame( 5000, $result['settings']['openai_daily_char_limit'] );
 		$this->assertSame( $settings->raw()['languages'], $result['settings']['languages'] );
 	}
@@ -366,7 +366,8 @@ final class AiSettingsPageTest extends TestCase {
 		$this->assertStringContainsString( 'href="https://api-docs.deepseek.com/quick_start/pricing"', $deepseek );
 		$this->assertStringContainsString( 'href="https://openai.com/api/pricing/"', $openai );
 		$this->assertStringContainsString( 'rel="noopener noreferrer"', $deepseek );
-		$this->assertStringContainsString( '$ cheap · $$ medium · $$$ expensive', $openai );
+		$this->assertStringContainsString( 'mlp-pill--1">$</span> cheap', $openai );
+		$this->assertStringContainsString( 'mlp-pill--3">$$$</span> expensive', $openai );
 	}
 
 	public function testPageMarkupHasProviderBlocksAndOneFormPerAction(): void {

@@ -2,29 +2,104 @@
  * Страница «Языки сайта».
  */
 
+/* Wide panel and a horizontal scroll for the languages table on narrow screens. */
+.lingocanvas-ui .mlp-panel--wide {
+	max-width: 1200px;
+}
+
+.mlp-table-scroll {
+	margin-bottom: 12px;
+	overflow-x: auto;
+}
+
+.mlp-languages-table {
+	border-radius: 6px;
+}
+
+.mlp-languages-table thead th {
+	background: #f0f3ff;
+	color: #1d2327;
+	border-bottom: 2px solid #4d6bfe;
+}
+
+/* Zebra rows with a hover highlight (colours chosen to keep text contrast above 4.5:1). */
+.mlp-languages-table.striped > tbody > :nth-child(odd) {
+	background: #f8f9ff;
+}
+
+.mlp-languages-table tbody tr:hover {
+	background: #eef1ff;
+}
+
+.mlp-languages-table tr.mlp-row-default {
+	box-shadow: inset 4px 0 0 #d4a017;
+}
+
+.mlp-languages-table td {
+	vertical-align: middle;
+}
+
 /*
  * Колонка порядка узкая: в ней только две стрелки, и растягивать из-за
- * них таблицу незачем.
+ * них таблицу незачем. Кнопки стрелок — круглые, с видимым фокусом.
  */
 .mlp-languages-table .mlp-order-column {
-	width: 3.5em;
+	width: 4.5em;
 	white-space: nowrap;
 	vertical-align: middle;
 }
 
 .mlp-languages-table .mlp-order-up,
 .mlp-languages-table .mlp-order-down {
-	color: #646970;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 1px solid #c3c4c7;
+	border-radius: 50%;
+	background: #fff;
+	color: #3c434a;
 	cursor: pointer;
-	padding: 2px;
 	text-decoration: none;
+}
+
+.mlp-languages-table .mlp-order-up[hidden],
+.mlp-languages-table .mlp-order-down[hidden] {
+	display: none;
 }
 
 .mlp-languages-table .mlp-order-up:hover,
 .mlp-languages-table .mlp-order-down:hover,
 .mlp-languages-table .mlp-order-up:focus,
 .mlp-languages-table .mlp-order-down:focus {
-	color: #2271b1;
+	background: #4d6bfe;
+	border-color: #4d6bfe;
+	color: #fff;
+}
+
+.mlp-languages-table .mlp-order-up:focus-visible,
+.mlp-languages-table .mlp-order-down:focus-visible {
+	outline: 2px solid #3b55d9;
+	outline-offset: 2px;
+}
+
+/* Status: the dropdown stays, a coloured pill sits next to it. */
+.mlp-languages-table .mlp-status-pill {
+	margin-left: 6px;
+}
+
+.mlp-languages-table .mlp-pill .dashicons {
+	width: 14px;
+	height: 14px;
+	font-size: 14px;
+	margin-right: 2px;
+	vertical-align: -2px;
+}
+
+.mlp-language-picker .button-primary {
+	margin-left: 4px;
 }
 
 /* Ячейка флага: превью, выбор файла и запасной emoji — в столбик. */
@@ -33,9 +108,12 @@
 }
 
 .mlp-languages-table .mlp-flag-preview {
+	width: 32px;
+	height: auto;
 	border: 1px solid #dcdcde;
+	border-radius: 3px;
 	vertical-align: middle;
-	margin-right: 4px;
+	margin-right: 6px;
 }
 
 .mlp-languages-table .mlp-flag-remove {
@@ -58,6 +136,12 @@
 	height: 16px;
 	line-height: 1;
 	vertical-align: middle;
+}
+
+/* API key fields are text inputs masked by CSS, so browsers do not autofill saved passwords. */
+input.mlp-secret {
+	-webkit-text-security: disc;
+	text-security: disc;
 }
 
 /* Выбор модели OpenAI: список, кнопка обновления и подсказка в одну строку. */

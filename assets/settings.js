@@ -34,6 +34,38 @@
 	);
 
 	/**
+	 * Status pill next to each status dropdown (Published green, Draft grey). The dropdown stays
+	 * the real field; the pill is decoration built with textContent.
+	 *
+	 * @param {HTMLSelectElement} select Status dropdown of a language row.
+	 */
+	function syncStatusPill( select ) {
+		var pill = select.nextElementSibling;
+
+		if ( ! pill || ! pill.classList.contains( 'mlp-status-pill' ) ) {
+			pill = document.createElement( 'span' );
+			pill.setAttribute( 'aria-hidden', 'true' );
+			select.parentNode.insertBefore( pill, select.nextSibling );
+		}
+
+		var option = select.options[ select.selectedIndex ];
+
+		pill.className = 'mlp-pill mlp-status-pill mlp-pill--' + ( 'published' === select.value ? 'ok' : 'muted' );
+		pill.textContent = option ? option.textContent.trim() : '';
+	}
+
+	function syncStatusPills() {
+		Array.prototype.forEach.call( body.querySelectorAll( 'select.mlp-status-select' ), syncStatusPill );
+	}
+
+	body.addEventListener( 'change', function ( event ) {
+		if ( event.target && event.target.classList && event.target.classList.contains( 'mlp-status-select' ) ) {
+			syncStatusPill( event.target );
+		}
+	} );
+	syncStatusPills();
+
+	/**
 	 * Перенумеровывает поля формы по текущему порядку строк.
 	 *
 	 * Имя поля содержит индекс — `languages[0][locale]`. Переставить строки
@@ -250,6 +282,7 @@
 		} );
 
 		body.appendChild( row );
+		syncStatusPills();
 		renumber();
 		pickerInput.value = '';
 		refreshOptions();

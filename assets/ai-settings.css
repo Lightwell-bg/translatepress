@@ -1,0 +1,244 @@
+/*
+ * "AI translation" page: provider cards, model info, key field. The shared tokens, banner,
+ * panels, pills and buttons live in admin-ui.css. Loaded only on that page. Text colours keep
+ * a contrast of at least 4.5:1.
+ */
+
+/* ---- Provider cards ---- */
+.mlp-cards {
+	margin: 8px 0 12px;
+	padding: 0;
+	border: 0;
+}
+
+.mlp-card-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.mlp-card {
+	--mlp-accent: #10a37f;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 14px 16px;
+	background: #fff;
+	border: 2px solid #dcdcde;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.mlp-card--openai {
+	--mlp-accent: #10a37f;
+}
+
+.mlp-card--deepseek {
+	--mlp-accent: #4d6bfe;
+}
+
+.mlp-card--openrouter {
+	--mlp-accent: #7c3aed;
+}
+
+.mlp-card--cloud {
+	--mlp-accent: #f97316;
+}
+
+.mlp-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+	border-color: var(--mlp-accent);
+}
+
+/* The real radio is hidden visually but stays focusable. */
+.mlp-card__radio {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	pointer-events: none;
+}
+
+.mlp-card:has(.mlp-card__radio:checked),
+.mlp-card.is-selected {
+	border-color: var(--mlp-accent);
+	background: rgba(124, 124, 124, 0.04);
+	background: color-mix(in srgb, var(--mlp-accent) 8%, #fff);
+}
+
+.mlp-card:has(.mlp-card__radio:checked)::after,
+.mlp-card.is-selected::after {
+	content: "\2713";
+	position: absolute;
+	top: -2px;
+	right: -2px;
+	width: 24px;
+	height: 24px;
+	border-radius: 0 8px 0 8px;
+	background: var(--mlp-accent);
+	color: #fff;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 24px;
+	text-align: center;
+}
+
+.mlp-card:has(.mlp-card__radio:focus-visible),
+.mlp-card.is-focused {
+	outline: 3px solid var(--mlp-accent);
+	outline-offset: 2px;
+}
+
+.mlp-card__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: rgba(124, 124, 124, 0.12);
+	background: color-mix(in srgb, var(--mlp-accent) 16%, #fff);
+}
+
+.mlp-card__icon .dashicons {
+	color: var(--mlp-accent);
+	font-size: 22px;
+	width: 22px;
+	height: 22px;
+}
+
+.mlp-card__name {
+	font-size: 15px;
+	font-weight: 700;
+	color: #1d2327;
+}
+
+.mlp-card__tag {
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.35;
+}
+
+.mlp-card__badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: auto;
+	padding-top: 4px;
+}
+
+/* ---- Model info line ---- */
+.mlp-model-info {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	margin: 8px 0 0;
+	font-size: 13px;
+	color: #50575e;
+}
+
+.mlp-model-info[hidden] {
+	display: none;
+}
+
+/* ---- Key field ---- */
+.mlp-key-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.mlp-key-toggle.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 8px;
+	min-height: 30px;
+}
+
+.mlp-key-toggle .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.mlp-key-note {
+	margin: 0;
+}
+
+.mlp-key-reveal {
+	padding: 4px 8px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	color: #1d2327;
+	word-break: break-all;
+	user-select: all;
+}
+
+.mlp-key-reveal[hidden],
+.mlp-key-copy[hidden] {
+	display: none;
+}
+
+.mlp-key-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0 0 8px;
+	padding: 2px 10px 2px 6px;
+	border-radius: 999px;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-size: 12px;
+}
+
+.mlp-key-status .dashicons {
+	font-size: 14px;
+	width: 14px;
+	height: 14px;
+	color: #50575e;
+}
+
+/* ---- Model refresh button ---- */
+.mlp-model-refresh.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.mlp-model-refresh .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.mlp-model-refresh.is-loading .dashicons {
+	animation: mlp-spin 1s linear infinite;
+}
+
+@media (max-width: 600px) {
+	.mlp-card-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mlp-card {
+		transition: none;
+	}
+
+	.mlp-card:hover {
+		transform: none;
+	}
+
+	.mlp-model-refresh.is-loading .dashicons {
+		animation: none;
+	}
+}

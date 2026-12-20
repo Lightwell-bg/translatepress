@@ -2153,7 +2153,15 @@ msgid "DeepSeek works from Russia. Top up the balance before the first translati
 msgstr ""
 
 #: src/Admin/AiSettingsPage.php
-msgid "$ cheap · $$ medium · $$$ expensive. Current prices:"
+msgid "it must not contain spaces"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Copy"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Copied"
 msgstr ""
 
 #. translators: %s: provider name, OpenAI or DeepSeek
@@ -2183,7 +2191,7 @@ msgid "Here, choose \"DeepSeek\" as the provider, paste the key into the \"DeepS
 msgstr ""
 
 #: src/Admin/HelpTabs.php
-msgid "In the \"DeepSeek model\" list keep deepseek-chat — it is marked as recommended."
+msgid "In the \"DeepSeek model\" list keep deepseek-flash — it is marked as recommended."
 msgstr ""
 
 #: src/Admin/HelpTabs.php
@@ -2214,6 +2222,116 @@ msgstr ""
 
 #: src/Translation/ModelCatalog.php
 msgid "Very cheap with high quality: the best price/quality for translation"
+msgstr ""
+
+#: src/Translation/ModelCatalog.php
+msgid "Fast and very cheap with high quality: the best price/quality for translation"
+msgstr ""
+
+#: src/Translation/ModelCatalog.php
+msgid "Most capable and more expensive; rarely needed for translation"
+msgstr ""
+
+#: src/Translation/ModelCatalog.php
+msgid "Older alias; choose deepseek-flash if it is in the list"
+msgstr ""
+
+#: src/Settings/Settings.php
+msgid "Show key"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Hide key"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Could not load the saved key"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Recommended"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Limit"
+msgstr ""
+
+#. translators: %s: provider and model, e.g. "DeepSeek · deepseek-flash"
+#: src/Admin/AiSettingsPage.php
+msgid "Ready to translate: %s"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "cheap"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "medium"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "expensive"
+msgstr ""
+
+#: src/Admin/AiSettingsPage.php
+msgid "Current prices:"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "Own key"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "Recommended for RU"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "Live prices"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "Service"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "GPT models; blocked from Russia"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "Cheap and good, works from Russia"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "Hundreds of models, live prices"
+msgstr ""
+
+#: src/Admin/CloudSection.php
+msgid "No key needed, pay per plan"
+msgstr ""
+
+#: src/Rest/AiModelsController.php
+msgid "Unknown provider."
+msgstr ""
+
+#: src/Rest/AiModelsController.php
+msgid "The key is set in wp-config.php or the server environment and is not shown here."
+msgstr ""
+
+#: src/Settings/Settings.php
+msgid "it must start with sk-or-"
+msgstr ""
+
+#: src/Settings/Settings.php
+msgid "it must start with sk-"
+msgstr ""
+
+#: src/Settings/Settings.php
+msgid "it must start with sk- and be at least 20 characters without spaces"
+msgstr ""
+
+#. translators: 1: provider name, 2: what a valid key looks like
+#: src/Settings/Settings.php
+msgid "This does not look like a key for %1$s (%2$s). The key was not saved; the browser may have inserted a saved password. Paste the key from the provider's account."
 msgstr ""
 
 #: src/Translation/ModelCatalog.php
@@ -2369,4 +2487,34 @@ msgstr ""
 
 #: src/Translation/ProviderErrorHint.php
 msgid "The LingoCanvas Cloud connection was rejected. Reconnect the site in \"Multilingual → AI translation\"."
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Default language and switcher"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Collection mode"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Address"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Mode"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgid "Data"
+msgstr ""
+
+#: src/Admin/SettingsPage.php
+msgctxt "language status pill"
+msgid "Default"
+msgstr ""
+
+#. translators: 1: number of translated strings, 2: total number of strings
+#: src/Admin/StringTranslationPage.php
+msgid "Translated %1$s of %2$s"
 msgstr ""

@@ -2150,8 +2150,16 @@ msgid "DeepSeek works from Russia. Top up the balance before the first translati
 msgstr "DeepSeek работает из России. Перед первым переводом пополните баланс: %s."
 
 #: src/Admin/AiSettingsPage.php
-msgid "$ cheap · $$ medium · $$$ expensive. Current prices:"
-msgstr "$ дёшево · $$ средне · $$$ дорого. Актуальные цены:"
+msgid "it must not contain spaces"
+msgstr "в нём не должно быть пробелов"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Copy"
+msgstr "Копировать"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Copied"
+msgstr "Скопировано"
 
 #: src/Admin/AiSettingsPage.php
 #. translators: %s: provider name, OpenAI or DeepSeek
@@ -2180,8 +2188,8 @@ msgid "Here, choose \"DeepSeek\" as the provider, paste the key into the \"DeepS
 msgstr "Здесь выберите провайдера «DeepSeek», вставьте ключ в поле «Ключ DeepSeek» и нажмите «Сохранить»."
 
 #: src/Admin/HelpTabs.php
-msgid "In the \"DeepSeek model\" list keep deepseek-chat — it is marked as recommended."
-msgstr "В списке «Модель DeepSeek» оставьте deepseek-chat — он помечен как рекомендуемый."
+msgid "In the \"DeepSeek model\" list keep deepseek-flash — it is marked as recommended."
+msgstr "В списке «Модель DeepSeek» оставьте deepseek-flash — он помечен как рекомендуемый."
 
 #: src/Admin/HelpTabs.php
 msgid "Choosing a model"
@@ -2212,6 +2220,116 @@ msgstr "модель DeepSeek"
 #: src/Translation/ModelCatalog.php
 msgid "Very cheap with high quality: the best price/quality for translation"
 msgstr "Очень дёшево при высоком качестве: лучшее соотношение цены и качества для перевода"
+
+#: src/Translation/ModelCatalog.php
+msgid "Fast and very cheap with high quality: the best price/quality for translation"
+msgstr "Быстро и очень дёшево при высоком качестве: лучшее соотношение цены и качества для перевода"
+
+#: src/Translation/ModelCatalog.php
+msgid "Most capable and more expensive; rarely needed for translation"
+msgstr "Самая мощная и более дорогая; для перевода нужна редко"
+
+#: src/Translation/ModelCatalog.php
+msgid "Older alias; choose deepseek-flash if it is in the list"
+msgstr "Устаревший псевдоним; выберите deepseek-flash, если он есть в списке"
+
+#: src/Settings/Settings.php
+msgid "Show key"
+msgstr "Показать ключ"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Hide key"
+msgstr "Скрыть ключ"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Could not load the saved key"
+msgstr "Не удалось загрузить сохранённый ключ"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Recommended"
+msgstr "Рекомендуем"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Limit"
+msgstr "Лимит"
+
+#: src/Admin/AiSettingsPage.php
+#. translators: %s: provider and model, e.g. "DeepSeek · deepseek-flash"
+msgid "Ready to translate: %s"
+msgstr "Готово к переводу: %s"
+
+#: src/Admin/AiSettingsPage.php
+msgid "cheap"
+msgstr "дёшево"
+
+#: src/Admin/AiSettingsPage.php
+msgid "medium"
+msgstr "средне"
+
+#: src/Admin/AiSettingsPage.php
+msgid "expensive"
+msgstr "дорого"
+
+#: src/Admin/AiSettingsPage.php
+msgid "Current prices:"
+msgstr "Актуальные цены:"
+
+#: src/Admin/CloudSection.php
+msgid "Own key"
+msgstr "Свой ключ"
+
+#: src/Admin/CloudSection.php
+msgid "Recommended for RU"
+msgstr "Рекомендуем для РФ"
+
+#: src/Admin/CloudSection.php
+msgid "Live prices"
+msgstr "Живые цены"
+
+#: src/Admin/CloudSection.php
+msgid "Service"
+msgstr "Сервис"
+
+#: src/Admin/CloudSection.php
+msgid "GPT models; blocked from Russia"
+msgstr "Модели GPT; из России недоступен"
+
+#: src/Admin/CloudSection.php
+msgid "Cheap and good, works from Russia"
+msgstr "Дёшево и хорошо, работает из России"
+
+#: src/Admin/CloudSection.php
+msgid "Hundreds of models, live prices"
+msgstr "Сотни моделей, живые цены"
+
+#: src/Admin/CloudSection.php
+msgid "No key needed, pay per plan"
+msgstr "Ключ не нужен, оплата по тарифу"
+
+#: src/Rest/AiModelsController.php
+msgid "Unknown provider."
+msgstr "Неизвестный провайдер."
+
+#: src/Rest/AiModelsController.php
+msgid "The key is set in wp-config.php or the server environment and is not shown here."
+msgstr "Ключ задан в wp-config.php или в окружении сервера и здесь не показывается."
+
+#: src/Settings/Settings.php
+msgid "it must start with sk-or-"
+msgstr "он должен начинаться с sk-or-"
+
+#: src/Settings/Settings.php
+msgid "it must start with sk-"
+msgstr "он должен начинаться с sk-"
+
+#: src/Settings/Settings.php
+msgid "it must start with sk- and be at least 20 characters without spaces"
+msgstr "он должен начинаться с sk-, быть не короче 20 символов и без пробелов"
+
+#: src/Settings/Settings.php
+#. translators: 1: provider name, 2: what a valid key looks like
+msgid "This does not look like a key for %1$s (%2$s). The key was not saved; the browser may have inserted a saved password. Paste the key from the provider's account."
+msgstr "Это не похоже на ключ %1$s (%2$s). Ключ не сохранён: возможно, браузер подставил сохранённый пароль. Вставьте ключ из личного кабинета провайдера."
 
 #: src/Translation/ModelCatalog.php
 msgid "Thinking mode: slower and more expensive, no gain for translation"
@@ -2367,3 +2485,33 @@ msgstr "Квота LingoCanvas Cloud исчерпана. Пополните её
 #: src/Translation/ProviderErrorHint.php
 msgid "The LingoCanvas Cloud connection was rejected. Reconnect the site in \"Multilingual → AI translation\"."
 msgstr "Подключение к LingoCanvas Cloud отклонено. Подключите сайт заново в разделе «Мультиязычность → Перевод с ИИ»."
+
+#: src/Admin/SettingsPage.php
+msgid "Default language and switcher"
+msgstr "Основной язык и переключатель"
+
+#: src/Admin/SettingsPage.php
+msgid "Collection mode"
+msgstr "Режим сбора"
+
+#: src/Admin/SettingsPage.php
+msgid "Address"
+msgstr "Адрес"
+
+#: src/Admin/SettingsPage.php
+msgid "Mode"
+msgstr "Режим"
+
+#: src/Admin/SettingsPage.php
+msgid "Data"
+msgstr "Данные"
+
+#: src/Admin/SettingsPage.php
+msgctxt "language status pill"
+msgid "Default"
+msgstr "Основной"
+
+#: src/Admin/StringTranslationPage.php
+#. translators: 1: number of translated strings, 2: total number of strings
+msgid "Translated %1$s of %2$s"
+msgstr "Переведено %1$s из %2$s"

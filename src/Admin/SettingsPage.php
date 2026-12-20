@@ -167,10 +167,12 @@ final class SettingsPage implements Hookable {
 			return;
 		}
 
+		$ui = Assets::enqueueAdminUi();
+
 		wp_enqueue_style(
 			'lingocanvas-settings',
 			Assets::url( 'assets/settings.css' ),
-			array(),
+			array( $ui ),
 			Assets::version( 'assets/settings.css' )
 		);
 		wp_enqueue_script(
@@ -449,7 +451,7 @@ final class SettingsPage implements Hookable {
 		$index     = 0;
 
 		?>
-		<div class="wrap">
+		<div class="wrap lingocanvas-ui lingocanvas-languages">
 			<h1><?php esc_html_e( 'Site languages', 'lingocanvas' ); ?></h1>
 
 			<?php $this->renderNotices(); ?>
@@ -468,7 +470,11 @@ final class SettingsPage implements Hookable {
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_SAVE ); ?>">
 				<?php wp_nonce_field( self::ACTION_SAVE ); ?>
 
-				<table class="widefat striped mlp-languages-table" style="max-width:60em;margin-bottom:1em;">
+				<div class="mlp-panel mlp-panel--languages mlp-panel--wide">
+					<h2 class="mlp-panel__title"><span class="dashicons dashicons-translation" aria-hidden="true"></span><?php esc_html_e( 'Languages', 'lingocanvas' ); ?></h2>
+
+				<div class="mlp-table-scroll">
+				<table class="widefat striped mlp-languages-table">
 					<thead>
 						<tr>
 							<th scope="col" class="mlp-order-column">
@@ -502,13 +508,17 @@ final class SettingsPage implements Hookable {
 						?>
 					</tbody>
 				</table>
+				</div>
 
 				<template id="mlp-language-row-template">
 					<?php $this->renderRow( 0, null, 'template' ); ?>
 				</template>
 
 				<?php $this->renderLanguagePicker( $languages ); ?>
+				</div>
 
+				<div class="mlp-panel mlp-panel--default">
+					<h2 class="mlp-panel__title"><span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><?php esc_html_e( 'Default language and switcher', 'lingocanvas' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="mlp-default-locale"><?php esc_html_e( 'Default language', 'lingocanvas' ); ?></label></th>
@@ -555,8 +565,14 @@ final class SettingsPage implements Hookable {
 							</p>
 						</td>
 					</tr>
+				</table>
+				</div>
+
+				<div class="mlp-panel mlp-panel--collect">
+					<h2 class="mlp-panel__title"><span class="dashicons dashicons-search" aria-hidden="true"></span><?php esc_html_e( 'String collection', 'lingocanvas' ); ?></h2>
+				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'String collection', 'lingocanvas' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Collection mode', 'lingocanvas' ); ?></th>
 						<td>
 							<label>
 								<input type="checkbox" name="discover_strings" value="1" <?php checked( ! empty( $raw['discover_strings'] ) ); ?>>
@@ -579,8 +595,14 @@ final class SettingsPage implements Hookable {
 							</p>
 						</td>
 					</tr>
+				</table>
+				</div>
+
+				<div class="mlp-panel mlp-panel--sitemap">
+					<h2 class="mlp-panel__title"><span class="dashicons dashicons-networking" aria-hidden="true"></span><?php esc_html_e( 'Sitemap', 'lingocanvas' ); ?></h2>
+				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Sitemap', 'lingocanvas' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Address', 'lingocanvas' ); ?></th>
 						<td>
 							<?php $sitemapUrl = home_url( '/' . Sitemap::FILE ); ?>
 							<p>
@@ -609,8 +631,14 @@ final class SettingsPage implements Hookable {
 							</p>
 						</td>
 					</tr>
+				</table>
+				</div>
+
+				<div class="mlp-panel mlp-panel--posts">
+					<h2 class="mlp-panel__title"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><?php esc_html_e( 'Untranslated posts', 'lingocanvas' ); ?></h2>
+				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Untranslated posts', 'lingocanvas' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Mode', 'lingocanvas' ); ?></th>
 						<td>
 							<fieldset id="mlp-untranslated-posts-mode">
 								<legend class="screen-reader-text"><span><?php esc_html_e( 'Untranslated posts', 'lingocanvas' ); ?></span></legend>
@@ -633,8 +661,14 @@ final class SettingsPage implements Hookable {
 							<?php $this->renderVisibilityCounts(); ?>
 						</td>
 					</tr>
+				</table>
+				</div>
+
+				<div class="mlp-panel mlp-panel--uninstall">
+					<h2 class="mlp-panel__title"><span class="dashicons dashicons-trash" aria-hidden="true"></span><?php esc_html_e( 'Plugin uninstall', 'lingocanvas' ); ?></h2>
+				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Plugin uninstall', 'lingocanvas' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Data', 'lingocanvas' ); ?></th>
 						<td>
 							<label>
 								<input type="checkbox" name="delete_data_on_uninstall" value="1" <?php checked( ! empty( $raw['delete_data_on_uninstall'] ) ); ?>>
@@ -644,6 +678,7 @@ final class SettingsPage implements Hookable {
 						</td>
 					</tr>
 				</table>
+				</div>
 
 				<?php submit_button( __( 'Save', 'lingocanvas' ) ); ?>
 			</form>
@@ -686,7 +721,7 @@ final class SettingsPage implements Hookable {
 						data-native="<?php echo esc_attr( $option['native'] ); ?>"></option>
 				<?php endforeach; ?>
 			</datalist>
-			<button type="button" class="button" id="mlp-language-picker-add"><?php esc_html_e( 'Add', 'lingocanvas' ); ?></button>
+			<button type="button" class="button button-primary" id="mlp-language-picker-add"><?php esc_html_e( 'Add', 'lingocanvas' ); ?></button>
 			<p class="description">
 				<?php esc_html_e( 'Choose a language from the WordPress list or enter its locale manually (for example, de_DE). The number of languages is not limited. Do not forget to click "Save" at the bottom of the page.', 'lingocanvas' ); ?>
 			</p>
@@ -713,6 +748,8 @@ final class SettingsPage implements Hookable {
 		?>
 		<?php if ( 'blank' === $mode ) : ?>
 		<tr class="mlp-row-blank">
+		<?php elseif ( null !== $language && $language->isDefault ) : ?>
+		<tr class="mlp-row-default">
 		<?php else : ?>
 		<tr>
 		<?php endif; ?>
@@ -734,12 +771,12 @@ final class SettingsPage implements Hookable {
 					?>
 					<button type="button" class="button-link mlp-order-up" hidden
 						title="<?php esc_attr_e( 'Up', 'lingocanvas' ); ?>">
-						<span class="dashicons dashicons-arrow-up-alt2"></span>
+						<span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span>
 						<span class="screen-reader-text"><?php esc_html_e( 'Move language up', 'lingocanvas' ); ?></span>
 					</button>
 					<button type="button" class="button-link mlp-order-down" hidden
 						title="<?php esc_attr_e( 'Down', 'lingocanvas' ); ?>">
-						<span class="dashicons dashicons-arrow-down-alt2"></span>
+						<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
 						<span class="screen-reader-text"><?php esc_html_e( 'Move language down', 'lingocanvas' ); ?></span>
 					</button>
 				<?php endif; ?>
@@ -807,9 +844,9 @@ final class SettingsPage implements Hookable {
 			<td>
 				<?php if ( null !== $language && $language->isDefault ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( $name . '[status]' ); ?>" value="<?php echo esc_attr( Language::STATUS_PUBLISHED ); ?>">
-					<em><?php esc_html_e( 'default', 'lingocanvas' ); ?></em>
+					<span class="mlp-pill mlp-pill--gold"><span class="dashicons dashicons-star-filled" aria-hidden="true"></span><?php echo esc_html_x( 'Default', 'language status pill', 'lingocanvas' ); ?></span>
 				<?php else : ?>
-					<select name="<?php echo esc_attr( $name . '[status]' ); ?>">
+					<select name="<?php echo esc_attr( $name . '[status]' ); ?>" class="mlp-status-select">
 						<option value="<?php echo esc_attr( Language::STATUS_PUBLISHED ); ?>" <?php selected( Language::STATUS_PUBLISHED, $language->status ?? Language::STATUS_PUBLISHED ); ?>>
 							<?php esc_html_e( 'Published', 'lingocanvas' ); ?>
 						</option>

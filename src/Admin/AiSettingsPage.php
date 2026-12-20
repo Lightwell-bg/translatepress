@@ -97,11 +97,19 @@ final class AiSettingsPage implements Hookable {
 			return;
 		}
 
+		$ui = Assets::enqueueAdminUi();
+
 		wp_enqueue_style(
 			'lingocanvas-settings',
 			Assets::url( 'assets/settings.css' ),
 			array(),
 			Assets::version( 'assets/settings.css' )
+		);
+		wp_enqueue_style(
+			'lingocanvas-ai-settings',
+			Assets::url( 'assets/ai-settings.css' ),
+			array( 'lingocanvas-settings', $ui, 'dashicons' ),
+			Assets::version( 'assets/ai-settings.css' )
 		);
 		wp_enqueue_script(
 			'lingocanvas-ai-settings',
@@ -115,8 +123,15 @@ final class AiSettingsPage implements Hookable {
 			'lingocanvasAiSettings',
 			array(
 				'modelsUrl' => esc_url_raw( rest_url( AiModelsController::NAMESPACE . '/ai/models' ) ),
+				'keyUrl'    => esc_url_raw( rest_url( AiModelsController::NAMESPACE . '/ai/key' ) ),
 				'nonce'     => wp_create_nonce( 'wp_rest' ),
 				'i18n'      => array(
+					'showKey'     => __( 'Show key', 'lingocanvas' ),
+					'hideKey'     => __( 'Hide key', 'lingocanvas' ),
+					'keyError'    => __( 'Could not load the saved key', 'lingocanvas' ),
+					'copyKey'     => __( 'Copy', 'lingocanvas' ),
+					'copied'      => __( 'Copied', 'lingocanvas' ),
+					'pillRecommended' => __( 'Recommended', 'lingocanvas' ),
 					'saved'       => __( '(saved)', 'lingocanvas' ),
 					'custom'      => __( 'Other model…', 'lingocanvas' ),
 					'refresh'     => __( 'Refresh list', 'lingocanvas' ),
@@ -193,10 +208,11 @@ final class AiSettingsPage implements Hookable {
 		}
 
 		?>
-		<div class="wrap">
+		<div class="wrap lingocanvas-ui lingocanvas-ai mlp-accent-<?php echo esc_attr( Settings::sanitizeProvider( $this->settings->provider(), Settings::PROVIDER_OPENAI ) ); ?>">
 			<h1><?php esc_html_e( 'AI translation', 'lingocanvas' ); ?></h1>
 
 			<?php $this->renderNotices(); ?>
+			<?php echo wp_kses( $this->statusBannerHtml(), AllowedHtml::statusBanner() ); ?>
 
 			<p class="description">
 				<?php esc_html_e( 'AI translation runs only when you click "Translate with AI" in the editor or on the string translation screen. Choose who translates and enter the access data.', 'lingocanvas' ); ?>
@@ -206,40 +222,47 @@ final class AiSettingsPage implements Hookable {
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_SAVE ); ?>">
 				<?php wp_nonce_field( self::ACTION_SAVE ); ?>
 
-				<table class="form-table" role="presentation">
-					<?php if ( null !== $this->cloud ) : ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'AI translation provider', 'lingocanvas' ); ?></th>
-						<td><?php echo wp_kses( $this->cloud->providerHtml(), AllowedHtml::cloudSection() ); ?></td>
-					</tr>
-					<?php endif; ?>
+				<?php if ( null !== $this->cloud ) : ?>
+				<div class="mlp-panel mlp-panel--neutral">
+					<h2 class="mlp-panel__title"><?php esc_html_e( 'AI translation provider', 'lingocanvas' ); ?></h2>
+					<?php echo wp_kses( $this->cloud->providerHtml(), AllowedHtml::cloudSection() ); ?>
+				</div>
+				<?php endif; ?>
 
-					<tr data-provider-block="deepseek">
+				<div class="mlp-panel mlp-panel--deepseek" data-provider-block="deepseek">
+					<h2 class="mlp-panel__title">DeepSeek</h2>
+					<table class="form-table" role="presentation">
+					<tr>
 						<th scope="row"><label for="mlp-deepseek-key"><?php esc_html_e( 'DeepSeek key', 'lingocanvas' ); ?></label></th>
 						<td>
 							<?php $this->renderKeyField( Settings::PROVIDER_DEEPSEEK ); ?>
 						</td>
 					</tr>
-					<tr data-provider-block="deepseek">
+					<tr>
 						<th scope="row"><label for="mlp-deepseek-model"><?php esc_html_e( 'DeepSeek model', 'lingocanvas' ); ?></label></th>
 						<td>
 							<?php $this->renderModelField( Settings::PROVIDER_DEEPSEEK ); ?>
 						</td>
 					</tr>
+					</table>
+					</div>
 
-					<tr data-provider-block="openai">
+					<div class="mlp-panel mlp-panel--openai" data-provider-block="openai">
+					<h2 class="mlp-panel__title">OpenAI</h2>
+					<table class="form-table" role="presentation">
+					<tr>
 						<th scope="row"><label for="mlp-openai-key"><?php esc_html_e( 'OpenAI key', 'lingocanvas' ); ?></label></th>
 						<td>
 							<?php $this->renderKeyField( Settings::PROVIDER_OPENAI ); ?>
 						</td>
 					</tr>
-					<tr data-provider-block="openai">
+					<tr>
 						<th scope="row"><label for="mlp-openai-model"><?php esc_html_e( 'OpenAI model', 'lingocanvas' ); ?></label></th>
 						<td>
 							<?php $this->renderModelField( Settings::PROVIDER_OPENAI ); ?>
 						</td>
 					</tr>
-					<tr data-provider-block="openai">
+					<tr>
 						<th scope="row"><label for="mlp-openai-base"><?php esc_html_e( 'API address', 'lingocanvas' ); ?></label></th>
 						<td>
 							<input type="text" name="openai_base_url" id="mlp-openai-base" class="regular-text"
@@ -252,21 +275,31 @@ final class AiSettingsPage implements Hookable {
 							<p class="description"><?php esc_html_e( 'Change only for your own proxy or a compatible gateway instead of api.openai.com.', 'lingocanvas' ); ?></p>
 						</td>
 					</tr>
+					</table>
+					</div>
 
-					<tr data-provider-block="openrouter">
+					<div class="mlp-panel mlp-panel--openrouter" data-provider-block="openrouter">
+					<h2 class="mlp-panel__title">OpenRouter</h2>
+					<table class="form-table" role="presentation">
+					<tr>
 						<th scope="row"><label for="mlp-openrouter-key"><?php esc_html_e( 'OpenRouter key', 'lingocanvas' ); ?></label></th>
 						<td>
 							<?php $this->renderKeyField( Settings::PROVIDER_OPENROUTER ); ?>
 						</td>
 					</tr>
-					<tr data-provider-block="openrouter">
+					<tr>
 						<th scope="row"><label for="mlp-openrouter-model"><?php esc_html_e( 'OpenRouter model', 'lingocanvas' ); ?></label></th>
 						<td>
 							<?php $this->renderModelField( Settings::PROVIDER_OPENROUTER ); ?>
 						</td>
 					</tr>
+					</table>
+					</div>
 
-					<tr data-provider-block="openai deepseek openrouter">
+					<div class="mlp-panel mlp-panel--neutral" data-provider-block="openai deepseek openrouter">
+					<h2 class="mlp-panel__title"><?php esc_html_e( 'Limit', 'lingocanvas' ); ?></h2>
+					<table class="form-table" role="presentation">
+					<tr>
 						<th scope="row"><label for="mlp-ai-limit"><?php esc_html_e( 'Daily character limit', 'lingocanvas' ); ?></label></th>
 						<td>
 							<input type="number" name="openai_daily_char_limit" id="mlp-ai-limit"
@@ -275,14 +308,15 @@ final class AiSettingsPage implements Hookable {
 							<p class="description"><?php esc_html_e( 'How many characters in total can be sent to the AI provider per day by clicking "Translate with AI". A safeguard against accidental spending, not automation — the plugin never translates anything on its own.', 'lingocanvas' ); ?></p>
 						</td>
 					</tr>
+					</table>
+					</div>
 
 					<?php if ( null !== $this->cloud ) : ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'LingoCanvas Cloud', 'lingocanvas' ); ?></th>
-						<td><?php echo wp_kses( $this->cloud->cloudHtml(), AllowedHtml::cloudSection() ); ?></td>
-					</tr>
+					<div class="mlp-panel mlp-panel--cloud">
+						<h2 class="mlp-panel__title"><?php esc_html_e( 'LingoCanvas Cloud', 'lingocanvas' ); ?></h2>
+						<?php echo wp_kses( $this->cloud->cloudHtml(), AllowedHtml::cloudSection() ); ?>
+					</div>
 					<?php endif; ?>
-				</table>
 
 				<?php submit_button( __( 'Save', 'lingocanvas' ) ); ?>
 			</form>
@@ -293,6 +327,38 @@ final class AiSettingsPage implements Hookable {
 			?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Status card under the notices: green when AI translation is ready, red with the reason otherwise.
+	 * All output is escaped.
+	 */
+	public function statusBannerHtml(): string {
+		$missing = $this->providers->missing();
+
+		if ( array() !== $missing ) {
+			return '<div class="mlp-banner mlp-banner--bad" role="status"><span class="dashicons dashicons-warning" aria-hidden="true"></span><span>'
+				. esc_html( ProviderFactory::unavailableMessage( $missing ) ) . '</span></div>';
+		}
+
+		if ( Settings::PROVIDER_CLOUD === $this->settings->provider() ) {
+			$what = 'LingoCanvas Cloud';
+		} else {
+			$names = array(
+				Settings::PROVIDER_DEEPSEEK   => 'DeepSeek',
+				Settings::PROVIDER_OPENROUTER => 'OpenRouter',
+			);
+			$what  = ( $names[ $this->providers->activeOwnKeyProvider() ] ?? 'OpenAI' ) . ' · ' . $this->providers->model();
+		}
+
+		return '<div class="mlp-banner mlp-banner--ok" role="status"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><span>'
+			. esc_html(
+				sprintf(
+					/* translators: %s: provider and model, e.g. "DeepSeek · deepseek-flash" */
+					__( 'Ready to translate: %s', 'lingocanvas' ),
+					$what
+				)
+			) . '</span></div>';
 	}
 
 	/**
@@ -308,16 +374,26 @@ final class AiSettingsPage implements Hookable {
 		echo wp_kses( $this->keyStatusHtml( $provider ), AllowedHtml::keyStatus() );
 
 		?>
-		<input type="password" name="<?php echo esc_attr( $name ); ?>" id="<?php echo esc_attr( 'mlp-' . $provider . '-key' ); ?>"
-			class="regular-text" autocomplete="off"
+		<div class="mlp-key-row">
+		<?php /* A text input masked by CSS: Chrome offers saved passwords only for type=password. */ ?>
+		<input type="text" name="<?php echo esc_attr( $name ); ?>" id="<?php echo esc_attr( 'mlp-' . $provider . '-key' ); ?>"
+			class="regular-text mlp-secret" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+			data-1p-ignore="true" data-lpignore="true" data-form-type="other"
 			<?php wp_readonly( $this->providers->isKeyOverriddenByConstant( $provider ) ); ?>
 			placeholder="<?php echo esc_attr( '' !== $saved ? __( '••••••••  (leave empty to keep unchanged)', 'lingocanvas' ) : 'sk-...' ); ?>">
+		<?php /* The saved key is never printed here: the button asks the REST route on click. */ ?>
+		<button type="button" class="button mlp-key-toggle" data-target="<?php echo esc_attr( 'mlp-' . $provider . '-key' ); ?>" data-provider="<?php echo esc_attr( $provider ); ?>" aria-pressed="false">
+			<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+			<span class="screen-reader-text"><?php esc_html_e( 'Show key', 'lingocanvas' ); ?></span>
+		</button>
+		<span class="mlp-key-note description" role="status" aria-live="polite"></span>
 		<?php if ( '' !== $saved ) : ?>
 			<label>
 				<input type="checkbox" name="<?php echo esc_attr( $name . '_clear' ); ?>" value="1">
 				<?php esc_html_e( 'Delete the saved key', 'lingocanvas' ); ?>
 			</label>
 		<?php endif; ?>
+		</div>
 		<p class="description">
 			<?php
 			if ( $deepseek ) {
@@ -467,7 +543,10 @@ final class AiSettingsPage implements Hookable {
 		$url = ModelCatalog::pricingUrl( $provider );
 
 		return '<p class="description mlp-model-legend">'
-			. esc_html__( '$ cheap · $$ medium · $$$ expensive. Current prices:', 'lingocanvas' )
+			. '<span class="mlp-pill mlp-pill--1">$</span> ' . esc_html__( 'cheap', 'lingocanvas' ) . ' · '
+			. '<span class="mlp-pill mlp-pill--2">$$</span> ' . esc_html__( 'medium', 'lingocanvas' ) . ' · '
+			. '<span class="mlp-pill mlp-pill--3">$$$</span> ' . esc_html__( 'expensive', 'lingocanvas' ) . '. '
+			. esc_html__( 'Current prices:', 'lingocanvas' )
 			. ' <a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">'
 			. esc_html( (string) preg_replace( '#^https?://#', '', $url ) )
 			. '</a></p>';
@@ -510,11 +589,14 @@ final class AiSettingsPage implements Hookable {
 				);
 
 			case ProviderFactory::SOURCE_DATABASE:
-				return $plain(
-					sprintf(
-						/* translators: %s: last 4 characters of the saved key */
-						__( 'The key is stored in the database and survives plugin updates. Ends with "%s".', 'lingocanvas' ),
-						substr( $this->providers->storedKeyFor( $provider ), -4 )
+				return sprintf(
+					'<p class="description mlp-key-status"><span class="dashicons dashicons-lock" aria-hidden="true"></span>%s</p>',
+					esc_html(
+						sprintf(
+							/* translators: %s: last 4 characters of the saved key */
+							__( 'The key is stored in the database and survives plugin updates. Ends with "%s".', 'lingocanvas' ),
+							substr( $this->providers->storedKeyFor( $provider ), -4 )
+						)
 					)
 				);
 

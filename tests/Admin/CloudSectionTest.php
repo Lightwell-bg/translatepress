@@ -820,10 +820,10 @@ final class CloudSectionTest extends TestCase {
 
 		$this->assertMatchesRegularExpression( '/value="cloud" checked="checked"/', $cloud );
 		$this->assertMatchesRegularExpression( '/value="openai" checked="checked"/', $own );
-		$this->assertStringContainsString( 'OpenAI (own API key)', $own );
-		$this->assertStringContainsString( 'DeepSeek (own API key) — works from Russia', $own );
-		$this->assertStringContainsString( 'OpenRouter (own API key)', $own );
-		$this->assertStringContainsString( '> LingoCanvas Cloud</label>', $own );
+		$this->assertStringContainsString( '<span class="mlp-card__name">OpenAI</span>', $own );
+		$this->assertStringContainsString( 'Cheap and good, works from Russia', $own );
+		$this->assertStringContainsString( '<span class="mlp-card__name">OpenRouter</span>', $own );
+		$this->assertStringContainsString( '<span class="mlp-card__name">LingoCanvas Cloud</span>', $own );
 		$this->assertStringNotContainsString( 'paid service by CenterAI', $own );
 		$this->assertLessThan( strpos( $own, 'value="deepseek"' ), strpos( $own, 'value="openai"' ) );
 		$this->assertLessThan( strpos( $own, 'value="openrouter"' ), strpos( $own, 'value="deepseek"' ) );

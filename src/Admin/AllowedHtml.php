@@ -103,8 +103,51 @@ final class AllowedHtml {
 	 */
 	public static function keyStatus(): array {
 		return array(
-			'p'   => array( 'class' => true ),
-			'div' => array( 'class' => true ),
+			'p'    => array( 'class' => true ),
+			'div'  => array( 'class' => true ),
+			'span' => array(
+				'class'       => true,
+				'aria-hidden' => true,
+			),
+		);
+	}
+
+	/**
+	 * "Translated N of M" strip on the string translation page (StringTranslationPage::progressMarkup).
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function progressStrip(): array {
+		return array(
+			'div'      => array(
+				'class' => true,
+				'role'  => true,
+			),
+			'span'     => array( 'class' => true ),
+			'progress' => array(
+				'class'      => true,
+				'max'        => true,
+				'value'      => true,
+				'aria-label' => true,
+			),
+		);
+	}
+
+	/**
+	 * Status card at the top of the AI page (AiSettingsPage::statusBannerHtml).
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function statusBanner(): array {
+		return array(
+			'div'  => array(
+				'class' => true,
+				'role'  => true,
+			),
+			'span' => array(
+				'class'       => true,
+				'aria-hidden' => true,
+			),
 		);
 	}
 
@@ -131,7 +174,10 @@ final class AllowedHtml {
 	public static function modelLegend(): array {
 		return array_merge(
 			self::externalLink(),
-			array( 'p' => array( 'class' => true ) )
+			array(
+				'p'    => array( 'class' => true ),
+				'span' => array( 'class' => true ),
+			)
 		);
 	}
 
@@ -142,7 +188,7 @@ final class AllowedHtml {
 	 */
 	public static function cloudSection(): array {
 		return array(
-			'fieldset' => array(),
+			'fieldset' => array( 'class' => true ),
 			'legend'   => array( 'class' => true ),
 			'div'      => array(
 				'class'                        => true,
@@ -158,7 +204,10 @@ final class AllowedHtml {
 				'data-lingocanvas-cloud-pack-note' => true,
 			),
 			'br'       => array(),
-			'label'    => array( 'for' => true ),
+			'label'    => array(
+				'for'   => true,
+				'class' => true,
+			),
 			'input'    => array(
 				'type'         => true,
 				'name'         => true,
@@ -184,6 +233,7 @@ final class AllowedHtml {
 				'class'                  => true,
 				'role'                   => true,
 				'aria-live'              => true,
+				'aria-hidden'            => true,
 				'data-lingocanvas-field' => true,
 			),
 			'ul'       => array(
