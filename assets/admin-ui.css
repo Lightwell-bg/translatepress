@@ -76,7 +76,7 @@
 	--mlp-panel-accent: #8c8f94;
 	margin: 0 0 16px;
 	padding: 4px 20px 12px;
-	max-width: 960px;
+	max-width: 1100px;
 	background: #fff;
 	border: 1px solid #dcdcde;
 	border-top: 4px solid var(--mlp-panel-accent);
@@ -147,12 +147,66 @@
 	height: 22px;
 }
 
-.lingocanvas-ui .mlp-panel .form-table {
+/*
+ * One grid for every settings row inside a panel: a fixed label column and a flexible field
+ * column, so all panels line up. The table markup is kept for accessibility and no-CSS fallback.
+ */
+.lingocanvas-ui .mlp-panel,
+.lingocanvas-ui .mlp-panel * {
+	box-sizing: border-box;
+}
+
+.lingocanvas-ui .mlp-panel > *,
+.lingocanvas-ui .mlp-panel .form-table td > * {
+	max-width: 100%;
+	min-width: 0;
+}
+
+.lingocanvas-ui .mlp-panel .form-table,
+.lingocanvas-ui .mlp-panel .form-table tbody {
+	display: block;
+	width: 100%;
 	margin-top: 0;
 }
 
+.lingocanvas-ui .mlp-panel .form-table tr {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr);
+	column-gap: 24px;
+	row-gap: 20px;
+	align-items: start;
+	margin: 0 0 20px;
+}
+
+.lingocanvas-ui .mlp-panel .form-table th,
+.lingocanvas-ui .mlp-panel .form-table td {
+	display: block;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	width: auto;
+}
+
 .lingocanvas-ui .mlp-panel .form-table th {
-	padding-left: 0;
+	padding-top: 10px;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: normal;
+}
+
+.lingocanvas-ui .mlp-panel .form-table th label {
+	font-weight: 700;
+}
+
+@media (max-width: 782px) {
+	.lingocanvas-ui .mlp-panel .form-table tr {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 6px;
+	}
+
+	.lingocanvas-ui .mlp-panel .form-table th {
+		padding-top: 0;
+	}
 }
 
 /* ---- Pills ---- */

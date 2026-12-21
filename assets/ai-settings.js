@@ -86,11 +86,12 @@
 	 */
 	Array.prototype.forEach.call( document.querySelectorAll( '.mlp-key-toggle[data-target]' ), function ( button ) {
 		var input = document.getElementById( button.getAttribute( 'data-target' ) );
-		var note = button.parentNode.querySelector( '.mlp-key-note' );
+		var note = button.parentNode.parentNode.querySelector( '.mlp-key-note' );
 		var icon = button.querySelector( '.dashicons' );
 		var label = button.querySelector( '.screen-reader-text' );
 		var reveal = null;
 		var copy = null;
+		var chip = null;
 
 		if ( ! input ) {
 			return;
@@ -108,6 +109,10 @@
 			if ( copy ) {
 				copy.hidden = true;
 			}
+
+			if ( chip ) {
+				chip.hidden = true;
+			}
 		}
 
 		/**
@@ -117,6 +122,12 @@
 		 */
 		function showReveal( key ) {
 			if ( ! reveal ) {
+				var lock = document.createElement( 'span' );
+
+				chip = document.createElement( 'div' );
+				chip.className = 'mlp-key-chip';
+				lock.className = 'dashicons dashicons-lock';
+				lock.setAttribute( 'aria-hidden', 'true' );
 				reveal = document.createElement( 'code' );
 				reveal.className = 'mlp-key-reveal';
 				copy = document.createElement( 'button' );
@@ -132,10 +143,14 @@
 						} );
 					}
 				} );
-				button.parentNode.insertBefore( reveal, note || null );
-				button.parentNode.insertBefore( copy, note || null );
+				chip.appendChild( lock );
+				chip.appendChild( reveal );
+				chip.appendChild( copy );
+				// The chip sits on its own line right after the input group.
+				button.parentNode.parentNode.insertBefore( chip, button.parentNode.nextSibling );
 			}
 
+			chip.hidden = false;
 			reveal.textContent = key;
 			reveal.hidden = false;
 			copy.hidden = false;

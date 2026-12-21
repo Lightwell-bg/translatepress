@@ -4,7 +4,7 @@ Tags: multilingual, translation, translate, language switcher, hreflang
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.6.3
+Stable tag: 0.6.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,6 +209,9 @@ PHP 8.1 or newer. On PHP 8.4+ the built-in HTML5 parser is used; on 8.1 to 8.3 t
 LingoCanvas translates every page that WordPress renders through a theme template: content, menus, widgets, header, footer and SEO tags (title, meta description, canonical, hreflang). Output that another plugin or theme prints and ends itself before WordPress loads the template (for example a custom page printed on `template_redirect` followed by `exit`) bypasses the template and is not translated.
 
 == Changelog ==
+
+= 0.6.4 =
+* "AI translation" page layout fixed: one aligned label column in every panel, the key field with the eye button attached to it, the revealed key in its own line with a Copy button, a clear green "key saved" pill, and a model dropdown with the Refresh button on one line. Nothing overflows the panels on narrow screens.
 
 = 0.6.3 =
 * The "Languages" page is now colourful: a panel with a coloured heading for each group of settings (languages, default language, string collection, sitemap, untranslated posts, uninstall), a status pill per language (Published, Draft), a gold "Default" pill, larger flags, rounded order buttons and zebra rows.

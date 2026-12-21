@@ -371,10 +371,9 @@ final class AiSettingsPage implements Hookable {
 		$name     = $provider . '_api_key';
 		$saved    = $this->providers->storedKeyFor( $provider );
 
-		echo wp_kses( $this->keyStatusHtml( $provider ), AllowedHtml::keyStatus() );
-
 		?>
 		<div class="mlp-key-row">
+		<div class="mlp-key-group">
 		<?php /* A text input masked by CSS: Chrome offers saved passwords only for type=password. */ ?>
 		<input type="text" name="<?php echo esc_attr( $name ); ?>" id="<?php echo esc_attr( 'mlp-' . $provider . '-key' ); ?>"
 			class="regular-text mlp-secret" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -386,6 +385,7 @@ final class AiSettingsPage implements Hookable {
 			<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
 			<span class="screen-reader-text"><?php esc_html_e( 'Show key', 'lingocanvas' ); ?></span>
 		</button>
+		</div>
 		<span class="mlp-key-note description" role="status" aria-live="polite"></span>
 		<?php if ( '' !== $saved ) : ?>
 			<label>
@@ -394,6 +394,7 @@ final class AiSettingsPage implements Hookable {
 			</label>
 		<?php endif; ?>
 		</div>
+		<?php echo wp_kses( $this->keyStatusHtml( $provider ), AllowedHtml::keyStatus() ); ?>
 		<p class="description">
 			<?php
 			if ( $deepseek ) {
@@ -590,7 +591,7 @@ final class AiSettingsPage implements Hookable {
 
 			case ProviderFactory::SOURCE_DATABASE:
 				return sprintf(
-					'<p class="description mlp-key-status"><span class="dashicons dashicons-lock" aria-hidden="true"></span>%s</p>',
+					'<p class="description mlp-key-status mlp-key-status--saved"><span class="dashicons dashicons-lock" aria-hidden="true"></span>%s</p>',
 					esc_html(
 						sprintf(
 							/* translators: %s: last 4 characters of the saved key */
@@ -620,7 +621,10 @@ final class AiSettingsPage implements Hookable {
 				break;
 
 			default:
-				$html = $plain( __( 'No key saved.', 'lingocanvas' ) );
+				$html = sprintf(
+						'<p class="description mlp-key-status"><span class="dashicons dashicons-minus" aria-hidden="true"></span>%s</p>',
+						esc_html__( 'No key saved.', 'lingocanvas' )
+					);
 		}
 
 		// A file in wp-content without the guard line could be read by a direct link, so it is not used.

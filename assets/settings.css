@@ -149,29 +149,68 @@ input.mlp-secret {
 	display: none !important;
 }
 
-.mlp-model-field .mlp-model-select {
-	min-width: 25em;
+.mlp-model-field {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
 	max-width: 100%;
 }
 
-.mlp-model-field .mlp-model-refresh {
-	margin-left: 6px;
+.mlp-model-field .mlp-model-select {
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: 520px;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
 }
 
+.mlp-model-field > input.regular-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: 520px;
+	height: 40px;
+	margin: 0;
+}
+
+.mlp-model-field .mlp-model-refresh.button {
+	flex: none;
+	height: 40px;
+	margin: 0;
+	padding: 0 14px;
+}
+
+.mlp-model-field .mlp-model-info,
 .mlp-model-field .mlp-model-status {
-	margin-left: 8px;
+	flex: 0 0 100%;
+	margin: 0;
 	color: #646970;
 }
 
+.mlp-model-field .mlp-model-info {
+	margin-top: 2px;
+}
+
 .mlp-model-field .mlp-model-filter {
-	display: block;
-	margin-bottom: 6px;
+	flex: 0 0 100%;
+	max-width: 520px;
+	height: 40px;
+	margin: 0;
+}
+
+@media (max-width: 600px) {
+	.mlp-model-field .mlp-model-select,
+	.mlp-model-field > input.regular-text {
+		flex-basis: 100%;
+		max-width: 100%;
+	}
 }
 
 /* Errors (red) and fallback info (yellow) are WordPress inline notices under the dropdown. */
 .mlp-model-field .mlp-model-status.notice {
 	display: block;
-	margin: 8px 0 0;
+	margin: 4px 0 0;
 	max-width: 42em;
 	color: inherit;
 }
