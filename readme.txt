@@ -4,7 +4,7 @@ Tags: multilingual, translation, translate, language switcher, hreflang
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.6.4
+Stable tag: 0.6.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,6 +209,18 @@ PHP 8.1 or newer. On PHP 8.4+ the built-in HTML5 parser is used; on 8.1 to 8.3 t
 LingoCanvas translates every page that WordPress renders through a theme template: content, menus, widgets, header, footer and SEO tags (title, meta description, canonical, hreflang). Output that another plugin or theme prints and ends itself before WordPress loads the template (for example a custom page printed on `template_redirect` followed by `exit`) bypasses the template and is not translated.
 
 == Changelog ==
+
+= 0.6.6 =
+* Easy Digital Downloads checkout: errors, discount messages and updated form parts are now shown in the buyer's language. Standard Easy Digital Downloads emails stay in the site language. Texts you wrote yourself inside those AJAX fragments are not translated there.
+* If the language pack of the site language is missing, the checkout replies stay in the site language as before.
+* Image alt texts and aria-labels keep the translations saved before they started sharing the translation of the page text.
+* Opening a page in the visual editor records all its strings, so links saved earlier also appear on the "Links" tab.
+
+= 0.6.5 =
+* "String translation" no longer lists strings of posts that are not shown in the selected language (manual post visibility mode). The new scope option "Whole site, including pages hidden in this language" shows everything.
+* The plugin's own language switcher (language names and codes) is no longer collected as content.
+* Links first found in the visual editor now appear on the "Links" tab and belong to their post.
+* An aria-label or image alt that repeats a text on the page now shares its translation.
 
 = 0.6.4 =
 * "AI translation" page layout fixed: one aligned label column in every panel, the key field with the eye button attached to it, the revealed key in its own line with a Copy button, a clear green "key saved" pill, and a model dropdown with the Refresh button on one line. Nothing overflows the panels on narrow screens.

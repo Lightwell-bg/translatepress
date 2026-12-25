@@ -17,6 +17,8 @@
 #       link to /en/, canonical + hreflang on /en/, English and Russian UI + settings page in ru_RU,
 #       AI translation through a mocked OpenAI endpoint (mu-plugin fixture, fake key, no network;
 #       the key must never appear in responses), the lingocanvas_sitemap_post_ids filter,
+#       an EDD-like AJAX call through the real admin-ajax.php (buyer's language from the referer,
+#       site language during edd_insert_user; fixture mu-plugin + a one-string fake ru_RU core pack),
 #       debug.log scan, finally the uninstall path.
 #   S6  "Interface" tab: official translations of third-party gettext strings (fixture plugin
 #       lingocanvas-smoke-domain with a Russian .mo: singular, context, 3 plural forms, untranslated string),
@@ -79,7 +81,7 @@ run_scenario() {
 	local id="$1"
 	local out="$SCRATCH/out/$id" run="$SCRATCH/run/$id" log="$SCRATCH/run-$id.log" blueprint
 	mkdir -p "$out" "$run"
-	cp "$HERE/smoke-test.php" "$HERE/smoke-test-lib.php" "$HERE/smoke-test-render.php" "$HERE/smoke-test-wpconfig.php" "$out/"
+	cp "$HERE/smoke-test.php" "$HERE/smoke-test-lib.php" "$HERE/smoke-test-render.php" "$HERE/smoke-test-ajax.php" "$HERE/smoke-test-wpconfig.php" "$out/"
 	cp -r "$SCRATCH/clean/lingocanvas" "$run/lingocanvas"
 
 	local mounts=(--mount-dir "$(win "$run/lingocanvas")" /wordpress/wp-content/plugins/lingocanvas)

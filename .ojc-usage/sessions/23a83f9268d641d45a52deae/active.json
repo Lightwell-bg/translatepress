@@ -1,0 +1,1719 @@
+{
+  "run_id": "0c827bdf-0c4e-46cb-8442-6d091e4abd4c",
+  "session_id": "3edad524-c332-4d41-8694-f89dae938f91",
+  "started_at": 1792609774062,
+  "prompt_id": "f22e44eb8ede4de0d06c3268",
+  "transcript_path": "C:\\Users\\Vlad\\.claude\\projects\\d--1PythonProjects-1-WORDPRESS-translatepress\\3edad524-c332-4d41-8694-f89dae938f91.jsonl",
+  "baseline": {
+    "messages": {
+      "d3707d75056ddb0250980c08": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 355,
+          "cache_read_input_tokens": 27262,
+          "cache_creation_input_tokens": 41741
+        }
+      },
+      "7bb093d627f6064f61c4da3c": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2904,
+          "cache_read_input_tokens": 69003,
+          "cache_creation_input_tokens": 5993
+        }
+      },
+      "1ab10772280fe0d85cbe4c8a": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 475,
+          "cache_read_input_tokens": 74996,
+          "cache_creation_input_tokens": 4064
+        }
+      },
+      "09b7634d71b25baf344b9b79": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 561,
+          "cache_read_input_tokens": 79060,
+          "cache_creation_input_tokens": 1986
+        }
+      },
+      "bdea1d3b5bf88fe3734703b5": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 332,
+          "cache_read_input_tokens": 81046,
+          "cache_creation_input_tokens": 1680
+        }
+      },
+      "05373be7da36b573fe99181d": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 278,
+          "cache_read_input_tokens": 82726,
+          "cache_creation_input_tokens": 1363
+        }
+      },
+      "c5e5302a9bab252a6d853f63": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 517,
+          "cache_read_input_tokens": 84089,
+          "cache_creation_input_tokens": 871
+        }
+      },
+      "27b90d81f9c5ffb9da036774": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 373,
+          "cache_read_input_tokens": 84960,
+          "cache_creation_input_tokens": 5566
+        }
+      },
+      "f1f8a5b6e9d42071fdd795eb": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1308,
+          "cache_read_input_tokens": 90526,
+          "cache_creation_input_tokens": 1782
+        }
+      },
+      "5e8e3a31f66632815ccd634d": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1601,
+          "cache_read_input_tokens": 92308,
+          "cache_creation_input_tokens": 1396
+        }
+      },
+      "57fd8e0ea950e886ab181fdc": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 304,
+          "cache_read_input_tokens": 93704,
+          "cache_creation_input_tokens": 1740
+        }
+      },
+      "e88a81d0dc0804e4323127f4": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 516,
+          "cache_read_input_tokens": 95444,
+          "cache_creation_input_tokens": 1438
+        }
+      },
+      "bca5126f6e2dcf74c1e7a7a7": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 583,
+          "cache_read_input_tokens": 96882,
+          "cache_creation_input_tokens": 1646
+        }
+      },
+      "d2d1f513566d8f6a7a4a3c7c": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3921,
+          "cache_read_input_tokens": 98528,
+          "cache_creation_input_tokens": 1024
+        }
+      },
+      "20ac55d974e088e2c360537a": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 4169,
+          "cache_read_input_tokens": 99552,
+          "cache_creation_input_tokens": 4364
+        }
+      },
+      "1a511eb9d58850d3d26e49bd": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 474,
+          "cache_read_input_tokens": 103916,
+          "cache_creation_input_tokens": 5313
+        }
+      },
+      "a7a43a71dd946eadb3074544": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 323,
+          "cache_read_input_tokens": 109229,
+          "cache_creation_input_tokens": 2587
+        }
+      },
+      "2f16740681b0f24d1431a14e": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 667,
+          "cache_read_input_tokens": 111816,
+          "cache_creation_input_tokens": 1841
+        }
+      },
+      "03ac9cd4ac52cca8450dc0bf": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 179,
+          "cache_read_input_tokens": 113657,
+          "cache_creation_input_tokens": 2146
+        }
+      },
+      "09ee78c14f7294f75e57af87": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6347,
+          "cache_read_input_tokens": 115803,
+          "cache_creation_input_tokens": 4044
+        }
+      },
+      "773ce2e3db866903859f1100": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3543,
+          "cache_read_input_tokens": 119847,
+          "cache_creation_input_tokens": 7441
+        }
+      },
+      "e943122e6a70e567e02dc118": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2455,
+          "cache_read_input_tokens": 127288,
+          "cache_creation_input_tokens": 3641
+        }
+      },
+      "be4c07c833b2fc7aa2f4c2eb": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 436,
+          "cache_read_input_tokens": 130929,
+          "cache_creation_input_tokens": 2548
+        }
+      },
+      "58c9d496a9d7b7fc188dcda7": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1517,
+          "cache_read_input_tokens": 133477,
+          "cache_creation_input_tokens": 1802
+        }
+      },
+      "9a5a1138ab980dbad2f24989": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 4924,
+          "cache_read_input_tokens": 135279,
+          "cache_creation_input_tokens": 1784
+        }
+      },
+      "005c8d497d9cc62cbd8e7eb3": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 66,
+          "cache_read_input_tokens": 137063,
+          "cache_creation_input_tokens": 5775
+        }
+      },
+      "9994a788d1dd80b33b125226": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 435,
+          "cache_read_input_tokens": 142838,
+          "cache_creation_input_tokens": 2850
+        }
+      },
+      "abd9a9d0eacce76a53724305": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2498,
+          "cache_read_input_tokens": 145688,
+          "cache_creation_input_tokens": 3740
+        }
+      },
+      "d4123e985d2927360e5b6136": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 38,
+          "cache_read_input_tokens": 149428,
+          "cache_creation_input_tokens": 3452
+        }
+      },
+      "09039c8fdd5f7ec8c0ed8db2": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1229,
+          "cache_read_input_tokens": 152880,
+          "cache_creation_input_tokens": 2503
+        }
+      },
+      "57015f4e6ce86c5da2d24533": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 39,
+          "cache_read_input_tokens": 155383,
+          "cache_creation_input_tokens": 2483
+        }
+      },
+      "6ddb993e1625f2c50776c33f": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1371,
+          "cache_read_input_tokens": 157866,
+          "cache_creation_input_tokens": 1093
+        }
+      },
+      "faa988d88869cbf2d322e289": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 695,
+          "cache_read_input_tokens": 158959,
+          "cache_creation_input_tokens": 2958
+        }
+      },
+      "64608b9da42fadb99d73ad80": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 375,
+          "cache_read_input_tokens": 161917,
+          "cache_creation_input_tokens": 1103
+        }
+      },
+      "b811476d719db9a53dfce58a": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 29,
+          "cache_read_input_tokens": 163020,
+          "cache_creation_input_tokens": 639
+        }
+      },
+      "8e0f73388ad7ad02b090ccd6": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 257,
+          "cache_read_input_tokens": 163659,
+          "cache_creation_input_tokens": 707
+        }
+      },
+      "1db4a76fef878f3924f11954": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5633,
+          "cache_read_input_tokens": 164366,
+          "cache_creation_input_tokens": 1033
+        }
+      },
+      "5d8cec8c1d50161e40c75306": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 984,
+          "cache_read_input_tokens": 165399,
+          "cache_creation_input_tokens": 5851
+        }
+      },
+      "85e0f835871390431bf6c01e": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1258,
+          "cache_read_input_tokens": 171250,
+          "cache_creation_input_tokens": 1082
+        }
+      },
+      "66b78c9c13b7ea90d320c437": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 43,
+          "cache_read_input_tokens": 172332,
+          "cache_creation_input_tokens": 1372
+        }
+      },
+      "e4f2a3f20beb21754a890ee0": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 147,
+          "cache_read_input_tokens": 173704,
+          "cache_creation_input_tokens": 893
+        }
+      },
+      "3ca361d7ddb1ebb44771d5fe": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 371,
+          "cache_read_input_tokens": 174597,
+          "cache_creation_input_tokens": 467
+        }
+      },
+      "bd85cb877fc0f251b8d8fd11": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 239,
+          "cache_read_input_tokens": 175064,
+          "cache_creation_input_tokens": 966
+        }
+      },
+      "6d5307c50580649b127df4bc": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 828,
+          "cache_read_input_tokens": 176030,
+          "cache_creation_input_tokens": 1886
+        }
+      },
+      "f88dc717c8b0bbe9620f52cf": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 978,
+          "cache_read_input_tokens": 177916,
+          "cache_creation_input_tokens": 1599
+        }
+      },
+      "6c6dab400c1994c717446a2b": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 241,
+          "cache_read_input_tokens": 179515,
+          "cache_creation_input_tokens": 1494
+        }
+      },
+      "347e5b598b9e2171c23e7cf6": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 60,
+          "cache_read_input_tokens": 181009,
+          "cache_creation_input_tokens": 585
+        }
+      },
+      "73ddfc0b7371886391c74522": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 590,
+          "cache_read_input_tokens": 181594,
+          "cache_creation_input_tokens": 158
+        }
+      },
+      "5e7aaef737560a41ef7b863e": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 34,
+          "cache_read_input_tokens": 181752,
+          "cache_creation_input_tokens": 663
+        }
+      },
+      "a6d6ef91358b59d72e2821fd": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 285,
+          "cache_read_input_tokens": 182415,
+          "cache_creation_input_tokens": 713
+        }
+      },
+      "ddce1a53fb8f13d4b7aa8907": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2349,
+          "cache_read_input_tokens": 183128,
+          "cache_creation_input_tokens": 1049
+        }
+      },
+      "5e1c4bdd308d670f37a18895": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2418,
+          "cache_read_input_tokens": 184177,
+          "cache_creation_input_tokens": 3248
+        }
+      },
+      "7cf66b0f2ed6984a06f36d67": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 97,
+          "cache_read_input_tokens": 187425,
+          "cache_creation_input_tokens": 2841
+        }
+      },
+      "1f3882bfeb4f80c701ba5506": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 17,
+          "cache_read_input_tokens": 5619,
+          "cache_creation_input_tokens": 17646
+        }
+      },
+      "c3fc054ea50037aa9bf1ea91": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 17,
+          "cache_read_input_tokens": 23265,
+          "cache_creation_input_tokens": 4475
+        }
+      },
+      "cc2243e340fe35081d37a4e2": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 52,
+          "cache_read_input_tokens": 27740,
+          "cache_creation_input_tokens": 10752
+        }
+      },
+      "30e9ab78121f5d28f7d8b194": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 38492,
+          "cache_creation_input_tokens": 14207
+        }
+      },
+      "3d130a15aa0c7808e3629d8e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 52699,
+          "cache_creation_input_tokens": 5026
+        }
+      },
+      "c8c14d8d5666e60fbc816b46": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 57725,
+          "cache_creation_input_tokens": 4768
+        }
+      },
+      "07f7eda59ac4d10b25f55d3d": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 62493,
+          "cache_creation_input_tokens": 2079
+        }
+      },
+      "aad6c44ed0760fe041dc6c61": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 64572,
+          "cache_creation_input_tokens": 1148
+        }
+      },
+      "f8e07c50a1230fe73b733f4b": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 65720,
+          "cache_creation_input_tokens": 3610
+        }
+      },
+      "40ac8aa9f027bef77c5411b5": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 69330,
+          "cache_creation_input_tokens": 1385
+        }
+      },
+      "4a873b0c06308abf22fcf8a2": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 70715,
+          "cache_creation_input_tokens": 4435
+        }
+      },
+      "2f1022bacd1c3f85815eb36c": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 75150,
+          "cache_creation_input_tokens": 1554
+        }
+      },
+      "e79ed38baf7e91d18b244fe0": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 76704,
+          "cache_creation_input_tokens": 1979
+        }
+      },
+      "19481d61c7349fa464330f31": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 78683,
+          "cache_creation_input_tokens": 612
+        }
+      },
+      "968813215d55959ea44bc4de": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 79295,
+          "cache_creation_input_tokens": 723
+        }
+      },
+      "7c0219db3fabc455c04f670b": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 17,
+          "cache_read_input_tokens": 80018,
+          "cache_creation_input_tokens": 504
+        }
+      },
+      "2e8d5882888490d5d9c692f4": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 17,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 82013
+        }
+      },
+      "80d54e2d6b9e946dfeb4bf1e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 82013,
+          "cache_creation_input_tokens": 1037
+        }
+      },
+      "018829c1b2978ae80be8788d": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 83050,
+          "cache_creation_input_tokens": 2066
+        }
+      },
+      "e16f028146ab441ffc09885d": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 125,
+          "cache_read_input_tokens": 85116,
+          "cache_creation_input_tokens": 457
+        }
+      },
+      "4fb4cebcb0ee632ed1f63dd1": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 26,
+          "cache_read_input_tokens": 85573,
+          "cache_creation_input_tokens": 724
+        }
+      },
+      "846e95e42e625bc8840808ac": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 4,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 86297,
+          "cache_creation_input_tokens": 2764
+        }
+      },
+      "4482241b0398c883346ed5dc": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 89061,
+          "cache_creation_input_tokens": 14154
+        }
+      },
+      "8f5ca4f37e2e7c982323defd": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2922,
+          "cache_read_input_tokens": 103215,
+          "cache_creation_input_tokens": 2732
+        }
+      },
+      "3ff1260b4839374a252b2f5c": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 105947,
+          "cache_creation_input_tokens": 3258
+        }
+      },
+      "63c64b6da3f53911414200ab": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 109205,
+          "cache_creation_input_tokens": 2378
+        }
+      },
+      "3d1c8939094e4fcc2d7487a9": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 111583,
+          "cache_creation_input_tokens": 1722
+        }
+      },
+      "c47971d8ea7e5a810edf575b": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 113305,
+          "cache_creation_input_tokens": 558
+        }
+      },
+      "af1b12f2db17d52a9a41980f": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 113863,
+          "cache_creation_input_tokens": 1337
+        }
+      },
+      "bdc500a2b95d9cc6ec9da35a": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 115200,
+          "cache_creation_input_tokens": 2792
+        }
+      },
+      "996acfbe55f65178cc17f665": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 31,
+          "cache_read_input_tokens": 117992,
+          "cache_creation_input_tokens": 1209
+        }
+      },
+      "5037e5d3324a3cb91d722d1e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3611,
+          "cache_read_input_tokens": 119201,
+          "cache_creation_input_tokens": 1425
+        }
+      },
+      "4ff8295976687455debef02c": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 48,
+          "cache_read_input_tokens": 120626,
+          "cache_creation_input_tokens": 4468
+        }
+      },
+      "3e9fceb6cdc811e73e64c92e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 125094,
+          "cache_creation_input_tokens": 5287
+        }
+      },
+      "6cb9e26966e3727f27eaa4b2": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 130381,
+          "cache_creation_input_tokens": 631
+        }
+      },
+      "0441eaea868ff5517f50605d": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 26,
+          "cache_read_input_tokens": 131012,
+          "cache_creation_input_tokens": 590
+        }
+      },
+      "3c8d67cf5a75700e4c79f02e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1855,
+          "cache_read_input_tokens": 131602,
+          "cache_creation_input_tokens": 1793
+        }
+      },
+      "744f8b747ba723cf8488618f": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 23567
+        }
+      },
+      "7a5594dd73e94cc6d09fe237": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 23567,
+          "cache_creation_input_tokens": 6248
+        }
+      },
+      "15995692c7e18f8a62aca6de": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 46,
+          "cache_read_input_tokens": 29815,
+          "cache_creation_input_tokens": 2576
+        }
+      },
+      "25307e728ccb960924956b3a": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 32391,
+          "cache_creation_input_tokens": 468
+        }
+      },
+      "623f3b673fc489403432df52": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 51,
+          "cache_read_input_tokens": 32859,
+          "cache_creation_input_tokens": 1285
+        }
+      },
+      "2fec2a6eaf41e9773d60dc38": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 34144,
+          "cache_creation_input_tokens": 575
+        }
+      },
+      "086469d57bbd1d0b98640c69": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 34719,
+          "cache_creation_input_tokens": 724
+        }
+      },
+      "8f3d7147e5e1e1bdf57e4121": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 178,
+          "cache_read_input_tokens": 35443,
+          "cache_creation_input_tokens": 1241
+        }
+      },
+      "9a599af1f678d3cecc94e4ac": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 36684,
+          "cache_creation_input_tokens": 986
+        }
+      },
+      "bb6b0de638ff508c4089c8a9": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 42,
+          "cache_read_input_tokens": 37670,
+          "cache_creation_input_tokens": 762
+        }
+      },
+      "9209328254bd91b26434c596": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 349,
+          "cache_read_input_tokens": 38432,
+          "cache_creation_input_tokens": 549
+        }
+      },
+      "671e02e60b543673e615c713": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2,
+          "cache_read_input_tokens": 38981,
+          "cache_creation_input_tokens": 427
+        }
+      },
+      "b855b86b93ea6a3bbed0a2b0": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 39408,
+          "cache_creation_input_tokens": 610
+        }
+      },
+      "95fb04129f07fa75bf4f16fc": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 38,
+          "cache_read_input_tokens": 40018,
+          "cache_creation_input_tokens": 482
+        }
+      },
+      "79c73d8d683ebbf78bf71b42": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 40500,
+          "cache_creation_input_tokens": 920
+        }
+      },
+      "57a6027023874a21d22e02e8": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 37,
+          "cache_read_input_tokens": 41420,
+          "cache_creation_input_tokens": 789
+        }
+      },
+      "bf3c699b295174a1a4cf56e0": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 42209,
+          "cache_creation_input_tokens": 414
+        }
+      },
+      "2427ffa19d941e20d9012bcd": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 25,
+          "cache_read_input_tokens": 42623,
+          "cache_creation_input_tokens": 692
+        }
+      },
+      "3a82201d7eb56fa5850fc1ce": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 22569
+        }
+      },
+      "448812640343bd0163dc74a2": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 24,
+          "cache_read_input_tokens": 22569,
+          "cache_creation_input_tokens": 3838
+        }
+      },
+      "663e90bb121a383607db68eb": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 212,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 23547
+        }
+      },
+      "62f55408022fc1b72de8fc75": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 312,
+          "cache_read_input_tokens": 23547,
+          "cache_creation_input_tokens": 4378
+        }
+      },
+      "95b5df57730b2bc3236f1d11": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 174,
+          "cache_read_input_tokens": 27925,
+          "cache_creation_input_tokens": 4173
+        }
+      },
+      "ed3469e6d7cc63a401d12a74": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 132,
+          "cache_read_input_tokens": 32098,
+          "cache_creation_input_tokens": 274
+        }
+      },
+      "64075bacafac837681a26a7c": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 459,
+          "cache_read_input_tokens": 32372,
+          "cache_creation_input_tokens": 3998
+        }
+      },
+      "f8e029f3b2b903927960bdd5": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 36370,
+          "cache_creation_input_tokens": 4347
+        }
+      },
+      "ef470d29db473e89cafde438": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 40717,
+          "cache_creation_input_tokens": 2294
+        }
+      },
+      "fa66b000b96471be2c323610": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 454,
+          "cache_read_input_tokens": 43011,
+          "cache_creation_input_tokens": 2182
+        }
+      },
+      "83335908c65966d89c80f4e2": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2725,
+          "cache_read_input_tokens": 45193,
+          "cache_creation_input_tokens": 5193
+        }
+      },
+      "b4e44070f143a5011fca4f17": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 50386,
+          "cache_creation_input_tokens": 4348
+        }
+      },
+      "f9c4314b3be730fdd714bf77": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 294,
+          "cache_read_input_tokens": 54734,
+          "cache_creation_input_tokens": 1765
+        }
+      },
+      "88859eb54fef67165f05f1ea": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 372,
+          "cache_read_input_tokens": 56499,
+          "cache_creation_input_tokens": 327
+        }
+      },
+      "a053f97dd6e9bf3a922a61ca": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 350,
+          "cache_read_input_tokens": 56826,
+          "cache_creation_input_tokens": 1438
+        }
+      },
+      "f5b438019d9dc41ff904006c": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 785,
+          "cache_read_input_tokens": 58264,
+          "cache_creation_input_tokens": 1183
+        }
+      },
+      "87ee94200e7affc13c4b98a9": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 759,
+          "cache_read_input_tokens": 59447,
+          "cache_creation_input_tokens": 9964
+        }
+      },
+      "a7a0cd18e34df33ca63c0118": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 21,
+          "cache_read_input_tokens": 69411,
+          "cache_creation_input_tokens": 1139
+        }
+      },
+      "ad4096b134cb85e997eee132": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 70550,
+          "cache_creation_input_tokens": 1300
+        }
+      },
+      "a0671744316eefa59dd1c8da": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 71850,
+          "cache_creation_input_tokens": 1586
+        }
+      },
+      "ebd7a9fe04eb87bab3fd23c1": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 10,
+          "cache_read_input_tokens": 73436,
+          "cache_creation_input_tokens": 1280
+        }
+      },
+      "246814a3bd6c91eb5581b91e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 74716,
+          "cache_creation_input_tokens": 1907
+        }
+      },
+      "f71bef51c9e7f66dbeee88f5": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2,
+          "cache_read_input_tokens": 76623,
+          "cache_creation_input_tokens": 2542
+        }
+      },
+      "c84442956ed41c184821a269": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 79165,
+          "cache_creation_input_tokens": 4289
+        }
+      },
+      "39d33eea2fcb60ca586f53fa": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 83454,
+          "cache_creation_input_tokens": 1207
+        }
+      },
+      "60b2aa26001f1e9af3a8f117": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 84661,
+          "cache_creation_input_tokens": 3500
+        }
+      },
+      "f71c32ec69aed1ef6b0101ca": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 88161,
+          "cache_creation_input_tokens": 3010
+        }
+      },
+      "81c679fd7dc404633a0ce2a9": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 91171,
+          "cache_creation_input_tokens": 2389
+        }
+      },
+      "b0c61f77926554f46a05dce4": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 93560,
+          "cache_creation_input_tokens": 1821
+        }
+      },
+      "26afdd9c4f437de5e06197ba": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 95381,
+          "cache_creation_input_tokens": 2302
+        }
+      },
+      "f54613ec5eaff18f68431f89": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 140,
+          "cache_read_input_tokens": 97683,
+          "cache_creation_input_tokens": 615
+        }
+      },
+      "08983cfaf71494ed91a56b2e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 98298,
+          "cache_creation_input_tokens": 1179
+        }
+      },
+      "07b578b43582f4ab6c7eeea2": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 99477,
+          "cache_creation_input_tokens": 8551
+        }
+      },
+      "12b471c2952f64ba514f80ae": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 108028,
+          "cache_creation_input_tokens": 1545
+        }
+      },
+      "43b5e319b6505d8b08c6901b": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 20,
+          "cache_read_input_tokens": 109573,
+          "cache_creation_input_tokens": 1356
+        }
+      },
+      "b26df0b3fd4ce7be159da31d": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 9,
+          "cache_read_input_tokens": 110929,
+          "cache_creation_input_tokens": 860
+        }
+      },
+      "6a16d5ed4ce85ba00a981ba6": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 24,
+          "cache_read_input_tokens": 111789,
+          "cache_creation_input_tokens": 250
+        }
+      },
+      "d3ec9de281b1b5bb2d0b1d9c": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 261,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 23115
+        }
+      },
+      "22258de03be30a08c234e670": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 23115,
+          "cache_creation_input_tokens": 9429
+        }
+      },
+      "1f20f355394018c798d95ddb": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 294,
+          "cache_read_input_tokens": 32544,
+          "cache_creation_input_tokens": 1550
+        }
+      },
+      "57d19cb15e582c339e32c46f": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 396,
+          "cache_read_input_tokens": 34094,
+          "cache_creation_input_tokens": 3301
+        }
+      },
+      "27909c3b224e3aa161ffc86d": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 721,
+          "cache_read_input_tokens": 37395,
+          "cache_creation_input_tokens": 2087
+        }
+      },
+      "42552ff2283da9dfac9eddf3": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 39482,
+          "cache_creation_input_tokens": 2758
+        }
+      },
+      "041bf8b38a8620ed9bfe6feb": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 42240,
+          "cache_creation_input_tokens": 688
+        }
+      },
+      "85edd2295da2d629c3a33126": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 42928,
+          "cache_creation_input_tokens": 3342
+        }
+      },
+      "eb9810f2d7f85234b2383008": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 46270,
+          "cache_creation_input_tokens": 2311
+        }
+      },
+      "b226e64be1bbfba328d812a3": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 48581,
+          "cache_creation_input_tokens": 1216
+        }
+      },
+      "a368c7993a7eed108a3ae836": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 49797,
+          "cache_creation_input_tokens": 2725
+        }
+      },
+      "b4ae16449b356eb5bccef402": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 52522,
+          "cache_creation_input_tokens": 5980
+        }
+      },
+      "8c0c41d519cd423007564303": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 58502,
+          "cache_creation_input_tokens": 1996
+        }
+      },
+      "dbbfb20b31cfa288aec55b65": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 60498,
+          "cache_creation_input_tokens": 764
+        }
+      },
+      "75ef2c29f3663677229e4b95": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 61262,
+          "cache_creation_input_tokens": 292
+        }
+      },
+      "71832b020604fdc801854444": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 3,
+          "cache_read_input_tokens": 61554,
+          "cache_creation_input_tokens": 4356
+        }
+      },
+      "396875ba1491907478e9c469": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 34,
+          "cache_read_input_tokens": 65910,
+          "cache_creation_input_tokens": 7850
+        }
+      },
+      "fdb99208192b4eafdfbe54e1": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 73760,
+          "cache_creation_input_tokens": 1045
+        }
+      },
+      "cecd9d6ad144078e92d52b71": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 6,
+          "cache_read_input_tokens": 74805,
+          "cache_creation_input_tokens": 3548
+        }
+      },
+      "be26351acaa69c31f947cb8a": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 7,
+          "cache_read_input_tokens": 78353,
+          "cache_creation_input_tokens": 5331
+        }
+      },
+      "cbdf43870829bd7b46314a26": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1812,
+          "cache_read_input_tokens": 83684,
+          "cache_creation_input_tokens": 1797
+        }
+      },
+      "7642d3e8401f9ce351700123": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 8,
+          "cache_read_input_tokens": 85481,
+          "cache_creation_input_tokens": 1887
+        }
+      },
+      "6f93ae0bd084094d3f10eb30": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 16,
+          "cache_read_input_tokens": 87368,
+          "cache_creation_input_tokens": 575
+        }
+      },
+      "d45e222a741325623a001e07": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 20,
+          "cache_read_input_tokens": 87943,
+          "cache_creation_input_tokens": 346
+        }
+      },
+      "154cb252d16f280139f2fb07": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 5,
+          "cache_read_input_tokens": 88289,
+          "cache_creation_input_tokens": 1541
+        }
+      }
+    },
+    "warnings": [],
+    "readable": 6,
+    "files": 6,
+    "assistants_without_usage": 0
+  },
+  "before": null,
+  "ended_at": 1792609824745,
+  "after": null,
+  "status": "observed_at_stop"
+}

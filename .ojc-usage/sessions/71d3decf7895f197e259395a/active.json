@@ -1,0 +1,289 @@
+{
+  "run_id": "529b61e2-c33c-434f-ad27-eb1f8c5e4878",
+  "session_id": "ed9c8909-3f97-40e1-8d43-44dff033fca5",
+  "started_at": 1793188740776,
+  "prompt_id": "5eceeb486f7683bbce7dbeef",
+  "transcript_path": "C:\\Users\\Vlad\\.claude\\projects\\d--1PythonProjects-1-WORDPRESS-translatepress\\ed9c8909-3f97-40e1-8d43-44dff033fca5.jsonl",
+  "baseline": {
+    "messages": {
+      "3c60901c510b3e5c510b50fd": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 454,
+          "cache_read_input_tokens": 27422,
+          "cache_creation_input_tokens": 45754
+        }
+      },
+      "209c8ae50ada02d107a52c14": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 88,
+          "cache_read_input_tokens": 73176,
+          "cache_creation_input_tokens": 804
+        }
+      },
+      "ec777e899ed4b5b05850398f": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 705,
+          "cache_read_input_tokens": 73980,
+          "cache_creation_input_tokens": 7910
+        }
+      },
+      "b3e78d8dcf915193af15e86f": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 355,
+          "cache_read_input_tokens": 81890,
+          "cache_creation_input_tokens": 4934
+        }
+      },
+      "04817f0eda373b4b44f6e17f": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 384,
+          "cache_read_input_tokens": 86824,
+          "cache_creation_input_tokens": 587
+        }
+      },
+      "2bb6b4158090681ec3277724": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 352,
+          "cache_read_input_tokens": 87411,
+          "cache_creation_input_tokens": 4631
+        }
+      },
+      "cfc8cf03f2d27de557e591c1": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 841,
+          "cache_read_input_tokens": 92042,
+          "cache_creation_input_tokens": 1414
+        }
+      },
+      "a55a1bd161a7f26b74067db6": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 130,
+          "cache_read_input_tokens": 93456,
+          "cache_creation_input_tokens": 911
+        }
+      },
+      "f27a8e4b334b12d8b352a5cb": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 575,
+          "cache_read_input_tokens": 94367,
+          "cache_creation_input_tokens": 4437
+        }
+      },
+      "d5f7d55f59af359be95e8271": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 2790,
+          "cache_read_input_tokens": 98804,
+          "cache_creation_input_tokens": 1038
+        }
+      },
+      "152aed5df4e3b4720ade9b91": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 413,
+          "cache_read_input_tokens": 99842,
+          "cache_creation_input_tokens": 3188
+        }
+      },
+      "83fcd714e915eb03190c468f": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 257,
+          "cache_read_input_tokens": 103030,
+          "cache_creation_input_tokens": 470
+        }
+      },
+      "77a1824d8c0201afcd0dc1cc": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 377,
+          "cache_read_input_tokens": 103500,
+          "cache_creation_input_tokens": 546
+        }
+      },
+      "ceafe6bf4ded478d94b4d236": {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 38,
+          "cache_read_input_tokens": 104046,
+          "cache_creation_input_tokens": 464
+        }
+      },
+      "db079fde7f30d2fdc3769813": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 325,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 24202
+        }
+      },
+      "032dc13cebc685548ccf5fdc": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 504,
+          "cache_read_input_tokens": 24202,
+          "cache_creation_input_tokens": 6249
+        }
+      },
+      "87517495f17b8640ba84ef70": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 350,
+          "cache_read_input_tokens": 30451,
+          "cache_creation_input_tokens": 3384
+        }
+      },
+      "53af737f6aa80cdf3929300e": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 137,
+          "cache_read_input_tokens": 33835,
+          "cache_creation_input_tokens": 1071
+        }
+      },
+      "7fa1d36eb989433183f43141": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 243,
+          "cache_read_input_tokens": 34906,
+          "cache_creation_input_tokens": 675
+        }
+      },
+      "00e67383a4904aa8c7056724": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 182,
+          "cache_read_input_tokens": 35581,
+          "cache_creation_input_tokens": 712
+        }
+      },
+      "3f9dfeeff4a39d5dc5a4c97b": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1389,
+          "cache_read_input_tokens": 36293,
+          "cache_creation_input_tokens": 493
+        }
+      },
+      "52228538c8b9acc86aa7c081": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1780,
+          "cache_read_input_tokens": 36786,
+          "cache_creation_input_tokens": 1905
+        }
+      },
+      "d3364bc07ef70a05a4a339e7": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 859,
+          "cache_read_input_tokens": 38691,
+          "cache_creation_input_tokens": 2337
+        }
+      },
+      "9e50f0b0b226f3cc67547421": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 109,
+          "cache_read_input_tokens": 41028,
+          "cache_creation_input_tokens": 1247
+        }
+      },
+      "13a07737006873d6b5d465e0": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 191,
+          "cache_read_input_tokens": 42275,
+          "cache_creation_input_tokens": 539
+        }
+      },
+      "94825e3437b5c3240ef021a4": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 885,
+          "cache_read_input_tokens": 42814,
+          "cache_creation_input_tokens": 366
+        }
+      },
+      "294ba53c8cc06a89c38372f6": {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1085,
+          "cache_read_input_tokens": 43180,
+          "cache_creation_input_tokens": 1505
+        }
+      }
+    },
+    "warnings": [],
+    "readable": 2,
+    "files": 2,
+    "assistants_without_usage": 0
+  },
+  "before": null,
+  "ended_at": 1793188767073,
+  "after": null,
+  "status": "observed_at_stop"
+}

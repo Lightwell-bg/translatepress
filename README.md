@@ -31,7 +31,7 @@ Current state: **Stages 1, 2 and part of Stage 3**. Translations are still enter
 - **Manual control of which posts are visible on other languages**: in the "Languages" settings choose "only posts enabled by hand" and switch posts on per language — with a switch in the posts list, a bulk action, a filter, the edit screen box, the visual editor or the "Enable all fully translated" button. A hidden post redirects to the default language; the admin sees a "Hidden on DE" plaque in the admin bar.
 - **Translation blocks**: a paragraph broken up by `<b>` and `<a>` tags is translated as a whole, together with its markup.
 - **Interface translation without manual work**: on an additional language the plugin swaps the WordPress locale, and core, the theme and plugins serve their own strings from the official language pack — "Reply", "Leave a comment", cart buttons are translated without a single row in the database and without a single OpenAI token.
-- The "String translation" admin page: three tabs — "Content", "SEO/GEO" and "Interface", language and status filters, search, manual translation entry.
+- The "String translation" admin page: three tabs — "Content", "SEO/GEO" and "Interface", language and status filters, search, manual translation entry. In the manual post visibility mode, strings of posts that are not shown in the selected language are hidden by default; the "Where it appears" option "Whole site, including pages hidden in this language" shows them.
 - Deleting translations: one string at a time, or all translations of the selected language at once.
 - Language switcher: one WordPress menu item (dropdown or inline), the `[lingocanvas_language_switcher]` shortcode and a widget. The language order is set by hand, and you can show the name, the language code, a flag or a flag with the code.
 - The OpenAI key is stored in the database and entered in the admin — no access to the hosting files is needed.
@@ -224,6 +224,8 @@ The **"Interface" tab** in "String translation" is for what the official pack di
 The list shows where a string comes from ("WordPress (core)", "Plugin: Easy Digital Downloads"), its context and its plural form. Strings the pack has already translated deliberately do not enter the list: otherwise it would swell with thousands of core strings, and finding the ones that need attention among them would become impossible.
 
 **What the locale swap does NOT touch**: the admin, AJAX, cron, REST and POST requests. So `wp-admin` stays in your language, and transactional emails (comment notifications) go out in the source language — their language is not changed at all in this version.
+
+**The one exception is the Easy Digital Downloads checkout** (since 0.6.6): the replies of its AJAX calls (errors, discounts, updated form parts; language taken from the page that sent the call) and checkout/login/registration forms posted back to the page are in the buyer's language. Emails and order records stay in the site language. Texts written by you inside those AJAX fragments (product names, your own checkout texts) are not translated there.
 
 The date format, month names and text direction change together with the language — that is part of the locale, and it is meant to be so.
 

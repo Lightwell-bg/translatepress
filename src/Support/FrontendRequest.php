@@ -41,23 +41,26 @@ final class FrontendRequest {
 	 * него же, но им это нужно в разные моменты. Здесь только тип запроса.
 	 */
 	public static function isPublicRender(): bool {
+		return ! self::isServiceRequest() && self::isReadMethod();
+	}
+
+	/**
+	 * Admin, AJAX, cron, REST, XML-RPC or WP-CLI: nothing a shop visitor reads as a page.
+	 */
+	public static function isServiceRequest(): bool {
 		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
-			return false;
+			return true;
 		}
 
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			return false;
+			return true;
 		}
 
 		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
-			return false;
+			return true;
 		}
 
-		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			return false;
-		}
-
-		return self::isReadMethod();
+		return defined( 'WP_CLI' ) && WP_CLI;
 	}
 
 	/**

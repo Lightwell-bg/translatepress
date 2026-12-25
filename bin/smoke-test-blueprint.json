@@ -86,6 +86,22 @@
     },
     {
       "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $GLOBALS['MLP_SMOKE_PHASE']='edd_setup'; require '/out/smoke-test.php';"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php $GLOBALS['MLP_SMOKE_REFERER_PATH']='/en/smoke-post/'; $GLOBALS['MLP_SMOKE_PAGE']='edd_en'; require '/out/smoke-test-ajax.php';"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php $GLOBALS['MLP_SMOKE_REFERER_PATH']='/smoke-post/'; $GLOBALS['MLP_SMOKE_PAGE']='edd_default'; require '/out/smoke-test-ajax.php';"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $GLOBALS['MLP_SMOKE_PHASE']='edd_check'; require '/out/smoke-test.php';"
+    },
+    {
+      "step": "runPHP",
       "code": "<?php require '/wordpress/wp-load.php'; $GLOBALS['MLP_SMOKE_PHASE']='check2'; require '/out/smoke-test.php';"
     }
   ]

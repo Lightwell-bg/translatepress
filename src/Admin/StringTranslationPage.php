@@ -17,6 +17,7 @@ use LingoCanvas\Settings\Language;
 use LingoCanvas\Settings\Settings;
 use LingoCanvas\Storage\GettextRepository;
 use LingoCanvas\Storage\OccurrenceRepository;
+use LingoCanvas\Storage\PostLanguageVisibility;
 use LingoCanvas\Storage\SourceRepository;
 use LingoCanvas\Storage\TranslationCache;
 use LingoCanvas\Storage\TranslationRepository;
@@ -293,7 +294,7 @@ final class StringTranslationPage implements Hookable {
 			<h1><?php esc_html_e( 'String translation', 'lingocanvas' ); ?></h1>
 
 			<?php $this->renderTabs( $tab, $filters['locale'] ); ?>
-			<?php echo wp_kses( $this->progressHtml( $tab, $filters['locale'] ), AllowedHtml::progressStrip() ); ?>
+			<?php echo wp_kses( $this->progressHtml( $tab, $filters['locale'], $filters['scope'] ), AllowedHtml::progressStrip() ); ?>
 			<?php $this->renderPurgeNotice(); ?>
 			<?php $this->renderAiNotice(); ?>
 
@@ -320,9 +321,10 @@ final class StringTranslationPage implements Hookable {
 	 *
 	 * @param string $tab    Current tab.
 	 * @param string $locale Selected language.
+	 * @param string $scope  Current scope filter; only SCOPE_ANY affects the strip (hidden pages are counted then).
 	 * @return string Escaped markup (pass through wp_kses with AllowedHtml::progressStrip()), empty when not shown.
 	 */
-	private function progressHtml( string $tab, string $locale ): string {
+	private function progressHtml( string $tab, string $locale, string $scope = SourceRepository::SCOPE_ALL ): string {
 		if ( self::TAB_INTERFACE === $tab ) {
 			return '';
 		}
@@ -335,10 +337,15 @@ final class StringTranslationPage implements Hookable {
 			$type = SourceRepository::TYPE_CONTENT;
 		}
 
+		// The strip is always site-wide, so only "including hidden" changes what it counts.
 		$base  = array(
-			'locale'   => $locale,
-			'type'     => $type,
-			'per_page' => 1,
+			'locale'           => $locale,
+			'type'             => $type,
+			'per_page'         => 1,
+			'visible_meta_key' => $this->visibleMetaKey(
+				$locale,
+				SourceRepository::SCOPE_ANY === $scope ? SourceRepository::SCOPE_ANY : SourceRepository::SCOPE_ALL
+			),
 		);
 		$total = (int) $this->sources->paginate( $base )['total'];
 
@@ -349,6 +356,24 @@ final class StringTranslationPage implements Hookable {
 		$missing = (int) $this->sources->paginate( array_merge( $base, array( 'status' => TranslationStatus::MISSING ) ) )['total'];
 
 		return self::progressMarkup( max( 0, $total - $missing ), $total );
+	}
+
+	/**
+	 * Post meta key that limits the list to pages shown in the language, or '' when
+	 * the filter does not apply (automatic mode, "including hidden", a specific post).
+	 *
+	 * @param string $locale Selected language.
+	 * @param string $scope  Current scope filter.
+	 */
+	private function visibleMetaKey( string $locale, string $scope ): string {
+		if ( ! $this->settings->isManualPostVisibility()
+			|| SourceRepository::SCOPE_ANY === $scope
+			|| SourceRepository::SCOPE_OBJECT === $scope
+		) {
+			return '';
+		}
+
+		return PostLanguageVisibility::metaKey( $locale );
 	}
 
 	/**
@@ -430,6 +455,7 @@ final class StringTranslationPage implements Hookable {
 				'type'      => $type,
 				'page'      => $filters['page'],
 				'per_page'  => self::PER_PAGE,
+				'visible_meta_key' => $this->visibleMetaKey( $filters['locale'], $filters['scope'] ),
 			)
 		);
 
@@ -714,7 +740,7 @@ final class StringTranslationPage implements Hookable {
 				? trim( wp_strip_all_tags( (string) get_the_title( $filters['object_id'] ) ) )
 				: '';
 			// Разметка собрана и экранирована внутри scopeControlHtml().
-			echo wp_kses( self::scopeControlHtml( $filters['scope'], $filters['object_id'], $scopeTitle ), AllowedHtml::scopeControl() );
+			echo wp_kses( self::scopeControlHtml( $filters['scope'], $filters['object_id'], $scopeTitle, $this->settings->isManualPostVisibility() ), AllowedHtml::scopeControl() );
 			?>
 
 			<?php if ( self::TAB_SEO !== $tab && self::TAB_LINKS !== $tab ) : ?>
@@ -751,6 +777,13 @@ final class StringTranslationPage implements Hookable {
 				?>
 			</span>
 		</form>
+
+		<?php if ( '' !== $this->visibleMetaKey( $filters['locale'], $filters['scope'] ) ) : ?>
+			<p class="description">
+				<?php esc_html_e( 'Strings from pages that are not shown in this language are hidden.', 'lingocanvas' ); ?>
+				<a href="<?php echo esc_url( $this->filteredUrl( array_merge( $filters, array( 'scope' => SourceRepository::SCOPE_ANY ) ), 1 ) ); ?>"><?php esc_html_e( 'Show them too', 'lingocanvas' ); ?></a>
+			</p>
+		<?php endif; ?>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="wp-mlp-purge">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_PURGE ); ?>">
@@ -1000,7 +1033,9 @@ final class StringTranslationPage implements Hookable {
 			return SourceRepository::SCOPE_OBJECT . ':' . $filters['object_id'];
 		}
 
-		return SourceRepository::SCOPE_GLOBAL === $filters['scope'] ? SourceRepository::SCOPE_GLOBAL : '';
+		return in_array( $filters['scope'], array( SourceRepository::SCOPE_GLOBAL, SourceRepository::SCOPE_ANY ), true )
+			? $filters['scope']
+			: '';
 	}
 
 	/**
@@ -1015,15 +1050,24 @@ final class StringTranslationPage implements Hookable {
 	 * @param string $scope    Название области (`SourceRepository::SCOPE_*`).
 	 * @param int    $objectId Идентификатор записи для области «запись».
 	 * @param string $title    Заголовок выбранной записи для поля поиска.
+	 * @param bool   $manual   Manual post visibility mode: adds the "including hidden pages" option.
 	 */
-	public static function scopeControlHtml( string $scope, int $objectId, string $title ): string {
+	public static function scopeControlHtml( string $scope, int $objectId, string $title, bool $manual = false ): string {
 		$isObject    = SourceRepository::SCOPE_OBJECT === $scope && $objectId > 0;
+		$isAny       = $manual && SourceRepository::SCOPE_ANY === $scope;
 		$objectValue = SourceRepository::SCOPE_OBJECT . ':' . ( $isObject ? (string) $objectId : '' );
 		$selected    = static fn( bool $on ): string => $on ? ' selected="selected"' : '';
 
 		$html  = '<label for="mlp-scope" class="screen-reader-text">' . esc_html__( 'Where it appears', 'lingocanvas' ) . '</label>';
 		$html .= '<select name="lingocanvas_scope" id="mlp-scope">';
-		$html .= '<option value=""' . $selected( ! $isObject && SourceRepository::SCOPE_GLOBAL !== $scope ) . '>' . esc_html__( 'Whole site', 'lingocanvas' ) . '</option>';
+		$wholeSite = $manual ? __( 'Whole site (pages shown in this language)', 'lingocanvas' ) : __( 'Whole site', 'lingocanvas' );
+		$html     .= '<option value=""' . $selected( ! $isObject && ! $isAny && SourceRepository::SCOPE_GLOBAL !== $scope ) . '>' . esc_html( $wholeSite ) . '</option>';
+
+		if ( $manual ) {
+			$html .= '<option value="' . esc_attr( SourceRepository::SCOPE_ANY ) . '"' . $selected( $isAny ) . '>'
+				. esc_html__( 'Whole site, including pages hidden in this language', 'lingocanvas' ) . '</option>';
+		}
+
 		$html .= '<option value="' . esc_attr( SourceRepository::SCOPE_GLOBAL ) . '"' . $selected( SourceRepository::SCOPE_GLOBAL === $scope ) . '>'
 			. esc_html__( 'Shared elements (menu, header, footer)', 'lingocanvas' ) . '</option>';
 		$html .= '<option value="' . esc_attr( $objectValue ) . '" data-lingocanvas-object="1"' . $selected( $isObject ) . '>'
@@ -1163,8 +1207,8 @@ final class StringTranslationPage implements Hookable {
 	/**
 	 * Разбирает значение фильтра области. Чистая функция.
 	 *
-	 * Принимает `` (весь сайт), `global` (общие элементы) и `object:123`
-	 * (конкретная запись). Всё остальное трактуется как «весь сайт»:
+	 * Принимает `` (весь сайт), `any` (весь сайт вместе со скрытыми на языке
+	 * страницами), `global` (общие элементы) и `object:123` (конкретная запись). Всё остальное трактуется как «весь сайт»:
 	 * значение приходит из адресной строки и доверять ему нельзя.
 	 *
 	 * @param string $value Сырое значение параметра.
@@ -1173,6 +1217,10 @@ final class StringTranslationPage implements Hookable {
 	public static function parseScope( string $value ): array {
 		if ( SourceRepository::SCOPE_GLOBAL === $value ) {
 			return array( SourceRepository::SCOPE_GLOBAL, 0 );
+		}
+
+		if ( SourceRepository::SCOPE_ANY === $value ) {
+			return array( SourceRepository::SCOPE_ANY, 0 );
 		}
 
 		$prefix = SourceRepository::SCOPE_OBJECT . ':';

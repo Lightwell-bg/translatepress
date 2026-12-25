@@ -1587,6 +1587,35 @@ if ( ! defined( 'ARRAY_A' ) ) {
 	define( 'ARRAY_A', 'ARRAY_A' );
 }
 
+if ( ! function_exists( 'wp_cache_get_multiple' ) ) {
+	/**
+	 * No object cache in unit tests: every key is a miss.
+	 *
+	 * @param list<string> $keys  Keys.
+	 * @param string       $group Group.
+	 * @return array<string, false>
+	 */
+	function wp_cache_get_multiple( array $keys, $group = '' ): array {
+		unset( $group );
+
+		return array_fill_keys( $keys, false );
+	}
+}
+
+if ( ! function_exists( 'wp_cache_set' ) ) {
+	/**
+	 * @param string $key   Key.
+	 * @param mixed  $data  Value.
+	 * @param string $group Group.
+	 * @param int    $ttl   Lifetime.
+	 */
+	function wp_cache_set( $key, $data, $group = '', $ttl = 0 ): bool {
+		unset( $key, $data, $group, $ttl );
+
+		return true;
+	}
+}
+
 if ( ! function_exists( 'wp_cache_delete' ) ) {
 	/**
 	 * Объектного кэша в юнит-тестах нет: удалять нечего.
@@ -1742,5 +1771,44 @@ if ( ! function_exists( 'rest_get_server' ) ) {
 				);
 			}
 		};
+	}
+}
+
+if ( ! function_exists( 'get_locale' ) ) {
+	/**
+	 * Site locale passed through the recorded `locale` filters, as WordPress does.
+	 * The site locale is `lingocanvas_test_request()['site_locale']`.
+	 */
+	function get_locale(): string {
+		$locale = (string) ( lingocanvas_test_request()['site_locale'] ?? 'ru_RU' );
+
+		foreach ( $GLOBALS['lingocanvas_test_filters']['locale'] ?? array() as $filter ) {
+			$locale = (string) $filter[0]( $locale );
+		}
+
+		return $locale;
+	}
+}
+
+if ( ! function_exists( 'switch_to_locale' ) ) {
+	/**
+	 * Calls are recorded in `$GLOBALS['lingocanvas_test_locale_calls']`; the result is
+	 * `lingocanvas_test_request()['switch_result']` (true by default).
+	 */
+	function switch_to_locale( string $locale ): bool {
+		$GLOBALS['lingocanvas_test_locale_calls'][] = 'switch:' . $locale;
+
+		return (bool) ( lingocanvas_test_request()['switch_result'] ?? true );
+	}
+}
+
+if ( ! function_exists( 'restore_previous_locale' ) ) {
+	/**
+	 * Records the call, see switch_to_locale().
+	 */
+	function restore_previous_locale(): bool {
+		$GLOBALS['lingocanvas_test_locale_calls'][] = 'restore';
+
+		return true;
 	}
 }

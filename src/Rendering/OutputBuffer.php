@@ -13,6 +13,7 @@ use Throwable;
 use LingoCanvas\Routing\LanguageResolver;
 use LingoCanvas\Support\FrontendRequest;
 use LingoCanvas\Support\Hookable;
+use LingoCanvas\Support\StorefrontRequest;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -240,7 +241,8 @@ final class OutputBuffer implements Hookable {
 			return false;
 		}
 
-		return FrontendRequest::isPublicRender();
+		// The EDD checkout may render its errors in the reply to the form POST itself.
+		return FrontendRequest::isPublicRender() || StorefrontRequest::isFormPost();
 	}
 
 	/**

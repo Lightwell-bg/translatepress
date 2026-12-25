@@ -1264,6 +1264,22 @@ msgid "Whole site"
 msgstr "Весь сайт"
 
 #: src/Admin/StringTranslationPage.php
+msgid "Whole site (pages shown in this language)"
+msgstr "Весь сайт (страницы, показываемые на этом языке)"
+
+#: src/Admin/StringTranslationPage.php
+msgid "Whole site, including pages hidden in this language"
+msgstr "Весь сайт, включая скрытые на этом языке страницы"
+
+#: src/Admin/StringTranslationPage.php
+msgid "Strings from pages that are not shown in this language are hidden."
+msgstr "Строки со страниц, которые не показываются на этом языке, скрыты."
+
+#: src/Admin/StringTranslationPage.php
+msgid "Show them too"
+msgstr "Показать и их"
+
+#: src/Admin/StringTranslationPage.php
 msgid "Shared elements (menu, header, footer)"
 msgstr "Общие элементы (меню, шапка, подвал)"
 

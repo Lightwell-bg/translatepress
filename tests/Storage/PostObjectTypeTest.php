@@ -105,6 +105,8 @@ final class PostObjectTypeTest extends TestCase {
 		$this->assertSame( Hash::ofParts( array( 7, 'url', Hash::of( '/en/page/' ), '' ) ), $post );
 	}
 
+	// Editor mode occurrences are covered by Rendering\TranslatorTest.
+
 	// --- Экран строк ---------------------------------------------------------
 
 	public function testStringsScreenObjectScopeRequiresPostType(): void {

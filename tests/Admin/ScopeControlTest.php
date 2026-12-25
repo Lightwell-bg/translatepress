@@ -53,6 +53,30 @@ final class ScopeControlTest extends TestCase {
 		);
 	}
 
+	public function testManualModeAddsIncludingHiddenOption(): void {
+		$html = StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_ALL, 0, '', true );
+
+		$this->assertSame( 4, substr_count( $html, '<option ' ) );
+		$this->assertStringContainsString( 'value="" selected="selected">Whole site (pages shown in this language)<', $html );
+		$this->assertStringContainsString( 'value="any">Whole site, including pages hidden in this language<', $html );
+
+		$any = StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_ANY, 0, '', true );
+
+		$this->assertStringContainsString( 'value="any" selected="selected"', $any );
+		$this->assertStringNotContainsString( 'value="" selected', $any );
+	}
+
+	public function testAnyScopeWithoutManualModeSelectsWholeSite(): void {
+		$html = StringTranslationPage::scopeControlHtml( SourceRepository::SCOPE_ANY, 0, '' );
+
+		$this->assertStringContainsString( 'value="" selected="selected">Whole site<', $html );
+		$this->assertStringNotContainsString( 'value="any"', $html );
+	}
+
+	public function testAnyScopeParses(): void {
+		$this->assertSame( array( SourceRepository::SCOPE_ANY, 0 ), StringTranslationPage::parseScope( 'any' ) );
+	}
+
 	public function testOldBookmarkedFormatStillParses(): void {
 		$this->assertSame(
 			array( SourceRepository::SCOPE_OBJECT, 123 ),

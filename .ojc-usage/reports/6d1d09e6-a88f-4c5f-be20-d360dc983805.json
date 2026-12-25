@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "run_id": "6d1d09e6-a88f-4c5f-be20-d360dc983805",
+  "session_id": "0c86a13f-8cbb-4944-89a3-4ded8b409a12",
+  "started_at": 1793048518694,
+  "ended_at": 1793048564288,
+  "duration_seconds": 45.594,
+  "status": "background_pending",
+  "tokens": {
+    "requests": 2,
+    "by_model": [
+      {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "requests": 2,
+        "input_tokens": 4,
+        "output_tokens": 4396,
+        "cache_read_input_tokens": 924810,
+        "cache_creation_input_tokens": 8343
+      }
+    ],
+    "input_tokens": 4,
+    "output_tokens": 4396,
+    "cache_read_input_tokens": 924810,
+    "cache_creation_input_tokens": 8343,
+    "total_tokens": 937553
+  },
+  "limits": {
+    "five_hour": {
+      "before": null,
+      "after": null,
+      "delta_percentage_points": null,
+      "reason": "statusline callback not observed",
+      "before_observed_at": null,
+      "after_observed_at": null
+    },
+    "seven_day": {
+      "before": null,
+      "after": null,
+      "delta_percentage_points": null,
+      "reason": "statusline callback not observed",
+      "before_observed_at": null,
+      "after_observed_at": null
+    }
+  },
+  "limit_sample_delay_seconds": 0,
+  "session_tokens": {
+    "requests": 580,
+    "by_model": [
+      {
+        "model": "claude-opus-5-5",
+        "origin": "main",
+        "requests": 141,
+        "input_tokens": 282,
+        "output_tokens": 238680,
+        "cache_read_input_tokens": 37613392,
+        "cache_creation_input_tokens": 860221
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "origin": "subagent",
+        "requests": 421,
+        "input_tokens": 842,
+        "output_tokens": 583588,
+        "cache_read_input_tokens": 36653541,
+        "cache_creation_input_tokens": 2096831
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "origin": "subagent",
+        "requests": 18,
+        "input_tokens": 38,
+        "output_tokens": 20768,
+        "cache_read_input_tokens": 733902,
+        "cache_creation_input_tokens": 123721
+      }
+    ],
+    "input_tokens": 1162,
+    "output_tokens": 843036,
+    "cache_read_input_tokens": 75000835,
+    "cache_creation_input_tokens": 3080773,
+    "total_tokens": 78925806
+  },
+  "session_observed_through": 1793048564288,
+  "notes": [
+    "Observed transcript usage, not an authoritative bill. Missing/late records and unsupported subagent layouts may undercount.",
+    "Limit changes cover the entire account interval, may be cached/rounded, and cannot isolate concurrent sessions.",
+    "No statusline samples for this session. In VS Code/desktop/SDK mode use /usage; automatic limit snapshots need an interactive terminal statusline.",
+    "Background work was still running at Stop."
+  ],
+  "transcript_files_observed": 22
+}

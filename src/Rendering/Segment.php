@@ -52,6 +52,8 @@ final class Segment {
 	 * @param string      $suffix    Отступ справа в исходном узле.
 	 * @param string      $sourceHash Hex SHA-256 нормализованного текста.
 	 * @param string      $uniqHash   Hex SHA-256 полного ключа строки.
+	 * @param string      $fallbackHash Hash the same place had before it started sharing the
+	 *                                  page text's hash; only used to find old translations.
 	 */
 	public function __construct(
 		public readonly object $node,
@@ -61,7 +63,8 @@ final class Segment {
 		public readonly string $prefix,
 		public readonly string $suffix,
 		public readonly string $sourceHash,
-		public readonly string $uniqHash
+		public readonly string $uniqHash,
+		public readonly string $fallbackHash = ''
 	) {
 	}
 

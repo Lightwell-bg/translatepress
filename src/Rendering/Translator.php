@@ -108,9 +108,26 @@ final class Translator {
 		// Одинаковые строки на странице ищем один раз (ТЗ 4.5).
 		$unique = SegmentDeduplicator::deduplicate( $segments );
 
-		$found = $editorMode
-			? $this->sources->lookup( array_keys( $unique ), $target->locale )
-			: $this->lookup( array_keys( $unique ), $target->locale );
+		/*
+		 * Old hashes of places that now share the page text's translation. Gathered from all
+		 * segments: the deduplicated representative may be the text node without a fallback.
+		 */
+		$fallbackHashes = array();
+
+		foreach ( $segments as $segment ) {
+			if ( '' !== $segment->fallbackHash && ! isset( $unique[ $segment->fallbackHash ] ) ) {
+				$fallbackHashes[ $segment->fallbackHash ] = true;
+			}
+		}
+
+		$hashes = array_merge( array_keys( $unique ), array_keys( $fallbackHashes ) );
+
+		$rows = $editorMode
+			? $this->sources->lookup( $hashes, $target->locale )
+			: $this->lookup( $hashes, $target->locale );
+
+		// Fallback rows are only read: they get no registration, occurrence or marker.
+		$found = array_intersect_key( $rows, $unique );
 
 		if ( $editorMode ) {
 			// В редакторе у каждой строки должен быть идентификатор прямо
@@ -120,6 +137,10 @@ final class Translator {
 
 		foreach ( $segments as $segment ) {
 			$translation = $found[ $segment->uniqHash ]['text'] ?? null;
+
+			if ( ! is_string( $translation ) || '' === $translation ) {
+				$translation = '' !== $segment->fallbackHash ? ( $rows[ $segment->fallbackHash ]['text'] ?? null ) : null;
+			}
 
 			if ( is_string( $translation ) && '' !== $translation ) {
 				$segment->apply( $translation, $document );
@@ -136,6 +157,10 @@ final class Translator {
 			foreach ( $found as $hash => $row ) {
 				$ids[ $hash ] = $row['id'];
 			}
+
+			// All strings of the page, not only new ones: a link stored earlier without an
+			// occurrence would otherwise never reach the "Links" tab.
+			$this->occurrences->insertMany( $this->occurrenceRows( $unique, $ids, Hash::of( $this->currentUrlKey() ) ) );
 
 			$this->markers->mark( $segments, $ids, $document );
 			$this->markers->markGettext( $document, $this->gettext->servedTexts() );
@@ -163,9 +188,10 @@ final class Translator {
 
 		$this->sources->insertMissing( $this->sourceRows( $missing, $locale ) );
 
+		$ids  = $this->sources->idsByHashes( array_keys( $missing ) );
 		$rows = array();
 
-		foreach ( $this->sources->idsByHashes( array_keys( $missing ) ) as $hash => $id ) {
+		foreach ( $ids as $hash => $id ) {
 			$rows[ $hash ] = array(
 				'id'     => $id,
 				'text'   => null,

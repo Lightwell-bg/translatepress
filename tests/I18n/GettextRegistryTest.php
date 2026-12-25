@@ -111,6 +111,30 @@ final class GettextRegistryTest extends TestCase {
 	}
 
 	/**
+	 * Emails built during pause() stay in the site language: no override, no discovery.
+	 */
+	public function testNothingIsOverriddenOrDiscoveredWhilePaused(): void {
+		$store    = new InMemoryGettextStore(
+			array( GettextKey::lookup( 'Reply', 'default', '', null ) => 'Our reply' )
+		);
+		$settings = new Settings();
+		$switcher = new LocaleSwitcher( new LanguageResolver( $settings ) );
+		$registry = new GettextRegistry( $switcher, $store, new TranslationCache(), $settings, new LanguagePacks() );
+
+		$switcher->pause();
+
+		$this->assertSame( 'Reply from pack', $registry->filterText( 'Reply from pack', 'Reply', 'default' ) );
+		$this->assertSame( 'Download now', $registry->filterText( 'Download now', 'Download now', 'download-monitor' ) );
+		$registry->flush();
+		$this->assertSame( array(), $store->inserted );
+		$this->assertSame( array(), $registry->servedTexts() );
+
+		$switcher->resume();
+
+		$this->assertSame( 'Our reply', $registry->filterText( 'Reply from pack', 'Reply', 'default' ) );
+	}
+
+	/**
 	 * Пункт 5.2 задания: наш ручной перевод главнее официального пакета.
 	 * Иначе неудачную формулировку из пакета нечем было бы исправить.
 	 */

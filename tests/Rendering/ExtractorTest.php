@@ -177,7 +177,7 @@ final class ExtractorTest extends TestCase {
 	 */
 	public function testTextAndAttributeGetDifferentHashes(): void {
 		$document = HtmlDocument::parse(
-			'<!DOCTYPE html><html><body><p>Купить</p><img src="a.png" alt="Купить"></body></html>'
+			'<!DOCTYPE html><html><body><p>Купить</p><input type="text" placeholder="Купить"></body></html>'
 		);
 
 		$this->assertNotNull( $document );
@@ -543,6 +543,31 @@ final class ExtractorTest extends TestCase {
 		foreach ( $segments as $segment ) {
 			$this->assertNotSame( 'MCP простыми словами 10', $segment->text );
 		}
+	}
+
+	public function testSharedAltAndAriaLabelKeepTheirOldHashAsFallback(): void {
+		$document = HtmlDocument::parse(
+			'<!DOCTYPE html><html><body><p>Cat</p><img src="/a.jpg" alt="Cat" title="Cat">'
+			. '<a href="/x/" aria-label="Cat">Dog</a><img src="/b.jpg" alt="Bird"></body></html>'
+		);
+
+		$this->assertNotNull( $document );
+
+		$segments = ( new Extractor() )->extract( $document, 'ru' );
+		$old      = \LingoCanvas\Support\Hash::ofParts(
+			array( 'ru', Segment::KIND_ATTRIBUTE, \LingoCanvas\Support\Hash::of( 'Cat' ), \LingoCanvas\Support\Hash::of( '' ), '', '', '' )
+		);
+		$fallbacks = array();
+
+		foreach ( $segments as $segment ) {
+			if ( '' !== $segment->fallbackHash ) {
+				$fallbacks[ $segment->attribute ] = $segment->fallbackHash;
+				$this->assertNotSame( $segment->uniqHash, $segment->fallbackHash );
+			}
+		}
+
+		// Neither `title`, nor the text node, nor an alt that repeats nothing.
+		$this->assertSame( array( 'alt' => $old, 'aria-label' => $old ), $fallbacks );
 	}
 
 	public function testImageTitleEqualToPageTextSharesHash(): void {

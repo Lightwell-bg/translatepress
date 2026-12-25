@@ -101,6 +101,33 @@ final class OutputBufferTest extends TestCase {
 	}
 
 	#[RunInSeparateProcess]
+	public function testWrapTemplateBuffersEddCheckoutFormPost(): void {
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST                     = array( 'edd_action' => 'purchase' );
+
+		$result = $this->buffer()->wrapTemplate( '/theme/index.php' );
+
+		$this->assertSame( realpath( self::WRAPPER ), realpath( (string) $result ) );
+	}
+
+	#[RunInSeparateProcess]
+	public function testWrapTemplateKeepsTemplateOnOrdinaryPost(): void {
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST                     = array( 'comment' => 'hi' );
+
+		$this->assertSame( '/theme/index.php', $this->buffer()->wrapTemplate( '/theme/index.php' ) );
+	}
+
+	#[RunInSeparateProcess]
+	public function testWrapTemplateKeepsTemplateOnEddPostInWpAdmin(): void {
+		lingocanvas_test_request( array( 'is_admin' => true ) );
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST                     = array( 'edd_action' => 'purchase' );
+
+		$this->assertSame( '/theme/index.php', $this->buffer()->wrapTemplate( '/theme/index.php' ) );
+	}
+
+	#[RunInSeparateProcess]
 	public function testWrapTemplateKeepsNonStringAndEmptyTemplate(): void {
 		$buffer = $this->buffer();
 

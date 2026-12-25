@@ -683,6 +683,79 @@ if ( 'extra' === $phase ) {
 	);
 }
 
+// ===== edd_setup ===========================================================
+// A site language different from the buyer's one (en_US), with a one-string fake core language
+// pack, so that switch_to_locale() really reloads translations during the EDD probe.
+if ( 'edd_setup' === $phase ) {
+	lingocanvas_smoke_step(
+		'm_edd_setup',
+		static function (): void {
+			require_once ABSPATH . WPINC . '/pomo/mo.php';
+
+			wp_mkdir_p( WP_LANG_DIR );
+
+			$mo = new MO();
+			$mo->set_header( 'Language', 'ru_RU' );
+			$mo->add_entry(
+				new Translation_Entry(
+					array(
+						'singular'     => 'Howdy',
+						'translations' => array( 'SMOKE-RU Howdy' ),
+					)
+				)
+			);
+			$mo->export_to_file( WP_LANG_DIR . '/ru_RU.mo' );
+
+			// The list of installed packs was cached before the file appeared, so WordPress
+			// would reject the value; the filter puts it back.
+			add_filter( 'sanitize_option_WPLANG', static fn(): string => 'ru_RU' );
+			update_option( 'WPLANG', 'ru_RU' );
+			lingocanvas_smoke_check( 'm_edd_site_locale_ru_RU', 'ru_RU' === get_option( 'WPLANG' ), 'WPLANG=' . get_option( 'WPLANG' ) );
+		}
+	);
+}
+
+// ===== edd_check ===========================================================
+// EDD checkout replies (admin-ajax.php) in the buyer's language, emails in the site language.
+// Its own request: it also puts the site language back before check2 starts.
+if ( 'edd_check' === $phase ) {
+	lingocanvas_smoke_step(
+		'm_edd_ajax',
+		static function (): void {
+			$state = static fn( string $locale, string $howdy ): array => array(
+				'get_locale'       => $locale,
+				'determine_locale' => $locale,
+				'howdy'            => $howdy,
+			);
+			$buyer = $state( 'en_US', 'Howdy' );
+			$site  = $state( 'ru_RU', 'SMOKE-RU Howdy' );
+
+			$cases = array(
+				// Sent by an /en/ page: buyer, site during edd_insert_user, buyer again.
+				'edd_en'      => array(
+					'before' => $buyer,
+					'inside' => $site,
+					'after'  => $buyer,
+				),
+				// Sent by a page of the default language: the site language throughout.
+				'edd_default' => array(
+					'before' => $site,
+					'inside' => $site,
+					'after'  => $site,
+				),
+			);
+
+			foreach ( $cases as $name => $expected ) {
+				$body = is_readable( '/out/ajax-' . $name . '.json' ) ? (string) file_get_contents( '/out/ajax-' . $name . '.json' ) : '';
+				lingocanvas_smoke_check( 'm_' . $name . '_locales', json_decode( $body, true ) === $expected, substr( $body, 0, 380 ) );
+			}
+
+			update_option( 'WPLANG', '' );
+			wp_delete_file( WP_LANG_DIR . '/ru_RU.mo' );
+		}
+	);
+}
+
 // ===== check2 ==============================================================
 if ( 'check2' === $phase ) {
 	// Output buffering (WordPress.org review): the /en/ page must come out translated whichever buffer
@@ -828,6 +901,81 @@ if ( 'check2' === $phase ) {
 					)
 				);
 				lingocanvas_smoke_check( 'f_source_paginate scope=' . $scope, '' === $wpdb->last_error, 'total=' . ( $r['total'] ?? '?' ) . ' err=' . $wpdb->last_error );
+			}
+
+			// Manual post visibility: strings that occur only on pages hidden in the language.
+			$occ   = $c->get( \LingoCanvas\Storage\OccurrenceRepository::class );
+			$key   = \LingoCanvas\Storage\PostLanguageVisibility::metaKey( 'en' );
+			$posts = array();
+
+			foreach ( array( 'hidden', 'visible' ) as $name ) {
+				$posts[ $name ] = (int) wp_insert_post( array( 'post_title' => 'Smoke ' . $name, 'post_status' => 'publish' ) );
+				delete_post_meta( $posts[ $name ], $key );
+			}
+
+			update_post_meta( $posts['visible'], $key, '1' );
+
+			$wpdb->last_error = '';
+			$links            = array(
+				'smokevis hidden' => array( 'hidden' ),
+				'smokevis shared' => array( 'hidden', 'visible' ),
+			);
+
+			foreach ( $links as $text => $in ) {
+				$hash = \LingoCanvas\Support\Hash::of( $text );
+				$src->insertMissing(
+					array(
+						array(
+							'locale'       => 'ru',
+							'kind'         => 'text',
+							'text'         => $text,
+							'source_hash'  => $hash,
+							'context_hash' => \LingoCanvas\Support\Hash::of( '' ),
+							'uniq_hash'    => $hash,
+						),
+					)
+				);
+				$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE source_text = %s', \LingoCanvas\Storage\Schema::table( 'sources' ), $text ) );
+
+				foreach ( $in as $name ) {
+					$occ->insertMany(
+						array(
+							array(
+								'source_id'      => $id,
+								'object_type'    => 'post',
+								'object_id'      => $posts[ $name ],
+								'url_hash'       => \LingoCanvas\Support\Hash::of( '/' . $name . '/' ),
+								'attribute_name' => null,
+								'uniq_hash'      => \LingoCanvas\Support\Hash::of( $text . $name ),
+							),
+						)
+					);
+				}
+			}
+
+			foreach ( array(
+				'default' => array( '', array( 'smokevis shared' ) ),
+				'any'     => array( 'any', array( 'smokevis hidden', 'smokevis shared' ) ),
+			) as $name => $case ) {
+				// Both the SQL path (no search) and the PHP search path.
+				foreach ( array( '', 'smokevis' ) as $search ) {
+					$r     = $src->paginate(
+						array(
+							'locale'           => 'en',
+							'scope'            => $case[0],
+							'search'           => $search,
+							'visible_meta_key' => $key,
+							'per_page'         => 200,
+						)
+					);
+					$found = array_values( array_filter( array_column( $r['items'], 'source_text' ), static fn( $t ): bool => str_starts_with( (string) $t, 'smokevis ' ) ) );
+					sort( $found );
+					lingocanvas_smoke_check( 'f_visibility_filter scope=' . $name . ( '' === $search ? '' : ' search' ), '' === $wpdb->last_error && $case[1] === $found, 'found=' . implode( ',', $found ) . ' err=' . $wpdb->last_error );
+				}
+			}
+
+			foreach ( $posts as $smoke_post ) {
+				wp_delete_post( $smoke_post, true );
 			}
 
 			$wpdb->last_error = '';

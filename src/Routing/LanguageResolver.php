@@ -186,6 +186,50 @@ final class LanguageResolver {
 	}
 
 	/**
+	 * Published secondary language of another page of this site, or null.
+	 *
+	 * Needed by AJAX calls: admin-ajax.php has no language of its own, only the
+	 * page that sent the call does. A foreign host or port, a path outside the home
+	 * folder, the default language, a draft language and an address without a
+	 * language prefix all give null.
+	 *
+	 * @param string $url Absolute address, for example the HTTP referer.
+	 */
+	public function secondaryLanguageOf( string $url ): ?Language {
+		$homeUrl = (string) get_option( 'home' );
+		$host    = strtolower( (string) ( wp_parse_url( $url, PHP_URL_HOST ) ?? '' ) );
+		$home    = strtolower( (string) ( wp_parse_url( $homeUrl, PHP_URL_HOST ) ?? '' ) );
+
+		if ( '' === $host || $host !== $home || self::portOf( $url ) !== self::portOf( $homeUrl ) ) {
+			return null;
+		}
+
+		$base = self::basePath();
+		$path = (string) ( wp_parse_url( $url, PHP_URL_PATH ) ?? '' );
+
+		if ( '' !== $base && $path !== $base && ! str_starts_with( $path, $base . '/' ) ) {
+			return null;
+		}
+
+		list( $segment ) = self::splitFirstSegment( self::relativePath( $url, $base ) );
+
+		$language = '' !== $segment ? $this->settings->anyBySlug( strtolower( $segment ) ) : null;
+
+		return null !== $language && ! $language->isDefault && $language->isPublished() ? $language : null;
+	}
+
+	/**
+	 * Port of an address; 0 for none, 80 and 443 (http and https behind a proxy must still match).
+	 *
+	 * @param string $url Absolute address.
+	 */
+	private static function portOf( string $url ): int {
+		$port = (int) ( wp_parse_url( $url, PHP_URL_PORT ) ?? 0 );
+
+		return in_array( $port, array( 80, 443 ), true ) ? 0 : $port;
+	}
+
+	/**
 	 * Один раз за запрос разбирает URL.
 	 */
 	private function resolve(): void {

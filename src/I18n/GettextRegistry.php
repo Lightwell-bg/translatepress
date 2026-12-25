@@ -238,6 +238,11 @@ final class GettextRegistry implements Hookable {
 	 * @param int|null $pluralKey   Номер формы множественного числа.
 	 */
 	private function resolve( string $translation, string $msgid, string $domain, string $context, ?int $pluralKey ): string {
+		if ( $this->switcher->isPaused() ) {
+			// An email or an order note is being built: it stays in the site language.
+			return $translation;
+		}
+
 		$override = $this->override( $msgid, $domain, $context, $pluralKey );
 
 		if ( null !== $override ) {

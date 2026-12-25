@@ -565,6 +565,12 @@ final class SourceRepository {
 	public const SCOPE_ALL = '';
 
 	/**
+	 * Search scope: the whole site including pages that are not shown in the
+	 * selected language. Same as SCOPE_ALL, but `visible_meta_key` is ignored.
+	 */
+	public const SCOPE_ANY = 'any';
+
+	/**
 	 * Область поиска: общие элементы интерфейса.
 	 *
 	 * Меню, шапка, подвал, виджеты — то, что встречается больше чем на одной
@@ -643,7 +649,11 @@ final class SourceRepository {
 	/**
 	 * Постраничный список строк с переводом на выбранный язык — для админки.
 	 *
-	 * @param array{locale: string, status?: string, search?: string, scope?: string, object_id?: int, type?: string, page?: int, per_page?: int} $args Фильтры.
+	 * `visible_meta_key` (manual post visibility): hides strings that occur only in posts
+	 * without this post meta flag, i.e. on pages never shown in the selected language.
+	 * Ignored for SCOPE_OBJECT and SCOPE_ANY.
+	 *
+	 * @param array{locale: string, status?: string, search?: string, scope?: string, object_id?: int, type?: string, page?: int, per_page?: int, visible_meta_key?: string} $args Фильтры.
 	 * @return array{items: list<array<string, mixed>>, total: int}
 	 */
 	public function paginate( array $args ): array {
@@ -703,6 +713,26 @@ final class SourceRepository {
 			$where[]  = $distinctObjects . ' = 1';
 			$params[] = $occurrences;
 			$params[] = OccurrenceRepository::OBJECT_TYPE_POST;
+		}
+
+		$visibleKey = (string) ( $args['visible_meta_key'] ?? '' );
+
+		if ( '' !== $visibleKey && self::SCOPE_OBJECT !== $scope && self::SCOPE_ANY !== $scope ) {
+			/*
+			 * Keep a string with no occurrences at all, or with at least one occurrence
+			 * outside posts or in a post that is enabled for this language. A string
+			 * shared by a hidden and a visible post therefore stays.
+			 */
+			$where[]  = '(NOT EXISTS (SELECT 1 FROM %i ov0 WHERE ov0.source_id = s.id)'
+				. ' OR EXISTS (SELECT 1 FROM %i ov WHERE ov.source_id = s.id'
+				. ' AND (ov.object_type <> %s OR ov.object_id IS NULL'
+				. ' OR EXISTS (SELECT 1 FROM %i pm WHERE pm.post_id = ov.object_id AND pm.meta_key = %s AND pm.meta_value = %s))))';
+			$params[] = $occurrences;
+			$params[] = $occurrences;
+			$params[] = OccurrenceRepository::OBJECT_TYPE_POST;
+			$params[] = $wpdb->postmeta;
+			$params[] = $visibleKey;
+			$params[] = PostLanguageVisibility::VALUE;
 		}
 
 		$type = (string) ( $args['type'] ?? self::TYPE_ALL );

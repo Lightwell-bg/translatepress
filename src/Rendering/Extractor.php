@@ -74,23 +74,20 @@ final class Extractor {
 	private const LINK_ATTRIBUTE = 'href';
 
 	/**
-	 * Класс, которым переключатель языков (NavMenu, LanguageSwitcher)
-	 * помечает свои собственные ссылки.
+	 * Classes of the plugin's own language switcher (NavMenu, LanguageSwitcher).
 	 *
-	 * Тот же класс, что и `Frontend\InternalLinks::SWITCHER_CLASS` — они
-	 * стоят по разные стороны одной задачи. Там он значит «не добавляй
-	 * этой ссылке языковой префикс, она уже ведёт куда надо», здесь —
-	 * «не заводи для неё строку словаря»: адрес переключателя на английскую
-	 * версию страницы посчитан `UrlConverter::localize()` заново для КАЖДОЙ
-	 * страницы, он не то, что человек станет переводить руками, и хранить
-	 * его как «адрес ссылки, доступный для правки» бессмысленно — а на
-	 * многоязычном сайте таких ссылок сотни, по три-четыре на каждую
-	 * страницу, и они захлестнули бы вкладку «Ссылки» шумом.
+	 * An element with any of them is skipped with its whole subtree: language
+	 * names and codes ("DE", "Deutsch") and the switch URLs (recalculated for
+	 * every page) are not content anyone would translate.
 	 *
-	 * Константа продублирована, а не переиспользована: `Rendering` ниже
-	 * `Frontend` по слоям, и ссылка в обратную сторону создала бы цикл.
+	 * The first one is also `Frontend\InternalLinks::SWITCHER_CLASS`; duplicated
+	 * rather than reused because `Rendering` is below `Frontend` in the layering.
 	 */
-	private const SWITCHER_CLASS = 'mlp-language-item';
+	private const SWITCHER_CLASSES = array(
+		'mlp-language-item',
+		'mlp-language-switcher',
+		'mlp-language-switcher-trigger',
+	);
 
 	/**
 	 * Типы input, у которых `value` — это надпись на кнопке, а не данные.
@@ -448,6 +445,12 @@ final class Extractor {
 			return true;
 		}
 
+		foreach ( self::SWITCHER_CLASSES as $class ) {
+			if ( $this->hasClass( $element, $class ) ) {
+				return true;
+			}
+		}
+
 		return in_array( strtolower( (string) $element->getAttribute( 'id' ) ), self::SKIP_IDS, true );
 	}
 
@@ -511,7 +514,7 @@ final class Extractor {
 
 				// Проверяется уже очищенный адрес: ссылка, от которой после
 				// удаления параметров редактора ничего не осталось, не страница.
-				if ( ! LinkTarget::isTranslatable( $href ) || $this->hasClass( $element, self::SWITCHER_CLASS ) ) {
+				if ( ! LinkTarget::isTranslatable( $href ) ) {
 					continue;
 				}
 
@@ -574,6 +577,22 @@ final class Extractor {
 				}
 			}
 
+			/*
+			 * `aria-label` and `alt` that repeat a visible text exactly (a card's
+			 * link label and its title) share that text's translation. No
+			 * trailing-number stripping here, unlike `title`.
+			 */
+			$fallbackKind = '';
+
+			if ( ( 'aria-label' === $attribute || 'alt' === $attribute )
+				&& isset( $this->pageTexts[ $normalized ] )
+				&& ! isset( $skipTexts[ $normalized ] )
+			) {
+				$hashKind = Segment::KIND_TEXT;
+				// Translations saved before the sharing are stored under the attribute hash.
+				$fallbackKind = Segment::KIND_ATTRIBUTE;
+			}
+
 			$segments[] = $this->makeSegment(
 				$element,
 				Segment::KIND_ATTRIBUTE,
@@ -583,7 +602,8 @@ final class Extractor {
 				'',
 				$locale,
 				$contextHash,
-				$hashKind
+				$hashKind,
+				$fallbackKind
 			);
 		}
 
@@ -828,7 +848,8 @@ final class Extractor {
 		string $suffix,
 		string $locale,
 		string $contextHash,
-		string $hashKind = ''
+		string $hashKind = '',
+		string $fallbackKind = ''
 	): Segment {
 		$sourceHash = Hash::of( $text );
 		$hashKind   = '' !== $hashKind ? $hashKind : $kind;
@@ -842,6 +863,10 @@ final class Extractor {
 			array( $locale, $hashKind, $sourceHash, $contextHash, '', '', '' )
 		);
 
-		return new Segment( $node, $kind, $attribute, $text, $prefix, $suffix, $sourceHash, $uniqHash );
+		$fallbackHash = '' !== $fallbackKind
+			? Hash::ofParts( array( $locale, $fallbackKind, $sourceHash, $contextHash, '', '', '' ) )
+			: '';
+
+		return new Segment( $node, $kind, $attribute, $text, $prefix, $suffix, $sourceHash, $uniqHash, $fallbackHash );
 	}
 }
